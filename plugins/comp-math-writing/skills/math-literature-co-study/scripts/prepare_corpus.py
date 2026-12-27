@@ -1,0 +1,799 @@
+#!/usr/bin/env python3
+"""Prepare an evidence-rich authoritative literature corpus for joint AGY + Codex co-study.
+
+Supports:
+  1. Searching arXiv metadata (--search) to discover candidate reference papers.
+  2. Fetching arXiv .tex sources (e-print) + PDFs (--arxiv ID ...).
+  3. Ingesting local PDFs, .tex files, or source directories (--local PATH ...).
+  4. Extracting clean text, LaTeX structural digests (class, sections, theorem cadence,
+     captions, table/figure macros, numerical experiments excerpt), and rendering top
+     figure/table PDF pages to PNGs via pdftoppm for joint visual inspection.
+"""
+
+from __future__ import annotations
+
+import argparse
+import gzip
+import io
+import json
+import os
+import re
+import shutil
+import statistics
+import subprocess
+import sys
+import tarfile
+import time
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+from pathlib import Path
+from typing import Any
+
+USER_AGENT = "comp-math-writing-co-study/1.1 (mailto:research@local)"
+ATOM_NS = {
+    "atom": "http://www.w3.org/2005/Atom",
+    "arxiv": "http://arxiv.org/schemas/atom",
+}
+
+
+def strip_tex_comments(raw: str) -> str:
+    return re.sub(
+        r"(?<!\\)(?:\\\\)*%[^\n]*",
+        lambda m: m.group(0)[: m.group(0).index("%")],
+        raw,
+    )
+
+
+def read_balanced(s: str, idx: int, open_ch: str, close_ch: str) -> tuple[str | None, int]:
+    depth = 0
+    brace = 0
+    i, n = idx, len(s)
+    while i < n:
+        ch = s[i]
+        if ch == "\\" and i + 1 < n:
+            i += 2
+            continue
+        if open_ch == "[" and ch == "{":
+            brace += 1
+        elif open_ch == "[" and ch == "}" and brace > 0:
+            brace -= 1
+        elif brace == 0 and ch == open_ch:
+            depth += 1
+        elif brace == 0 and ch == close_ch:
+            depth -= 1
+            if depth == 0:
+                return s[idx + 1 : i], i + 1
+        i += 1
+    return None, idx
+
+
+def normalize_arxiv_id(raw: str) -> str:
+    s = raw.strip()
+    s = re.sub(r"^https?://(?:export\.)?arxiv\.org/(?:abs|pdf|e-print)/", "", s, flags=re.I)
+    s = re.sub(r"^arXiv:", "", s, flags=re.I)
+    s = re.sub(r"\.pdf$", "", s, flags=re.I)
+    return s.strip("/")
+
+
+def http_get(url: str, timeout: int = 30) -> tuple[bytes, dict[str, str]]:
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        headers = {k.lower(): v for k, v in resp.headers.items()}
+        return resp.read(), headers
+
+
+def parse_arxiv_feed(xml_bytes: bytes) -> list[dict[str, Any]]:
+    root = ET.fromstring(xml_bytes)
+    entries: list[dict[str, Any]] = []
+    for entry in root.findall("atom:entry", ATOM_NS):
+        id_url = (entry.findtext("atom:id", "", ATOM_NS) or "").strip()
+        arxiv_id = normalize_arxiv_id(id_url)
+        title = " ".join((entry.findtext("atom:title", "", ATOM_NS) or "").split())
+        summary = " ".join((entry.findtext("atom:summary", "", ATOM_NS) or "").split())
+        published = (entry.findtext("atom:published", "", ATOM_NS) or "").strip()
+        updated = (entry.findtext("atom:updated", "", ATOM_NS) or "").strip()
+        journal_ref = " ".join((entry.findtext("arxiv:journal_ref", "", ATOM_NS) or "").split())
+        doi = (entry.findtext("arxiv:doi", "", ATOM_NS) or "").strip()
+        authors = [
+            " ".join((a.findtext("atom:name", "", ATOM_NS) or "").split())
+            for a in entry.findall("atom:author", ATOM_NS)
+        ]
+        prim = entry.find("arxiv:primary_category", ATOM_NS)
+        primary_cat = prim.attrib.get("term", "") if prim is not None else ""
+        cats = [c.attrib.get("term", "") for c in entry.findall("atom:category", ATOM_NS)]
+        if arxiv_id:
+            entries.append(
+                {
+                    "arxiv_id": arxiv_id,
+                    "title": title,
+                    "authors": authors,
+                    "published": published[:10],
+                    "updated": updated[:10],
+                    "journal_ref": journal_ref,
+                    "doi": doi,
+                    "primary_category": primary_cat,
+                    "categories": cats,
+                    "summary": summary,
+                }
+            )
+    return entries
+
+
+def search_arxiv(query: str, max_results: int) -> list[dict[str, Any]]:
+    params = urllib.parse.urlencode(
+        {
+            "search_query": query,
+            "start": 0,
+            "max_results": max_results,
+            "sortBy": "relevance",
+            "sortOrder": "descending",
+        }
+    )
+    url = f"https://export.arxiv.org/api/query?{params}"
+    xml_bytes, _ = http_get(url, timeout=30)
+    return parse_arxiv_feed(xml_bytes)
+
+
+def fetch_arxiv_metadata(arxiv_id: str) -> dict[str, Any]:
+    url = f"https://export.arxiv.org/api/query?id_list={urllib.parse.quote(arxiv_id)}"
+    try:
+        xml_bytes, _ = http_get(url, timeout=25)
+        items = parse_arxiv_feed(xml_bytes)
+        if items:
+            return items[0]
+    except Exception as exc:
+        print(f"[warn] metadata fetch failed for {arxiv_id}: {exc}", file=sys.stderr)
+    return {"arxiv_id": arxiv_id, "title": arxiv_id, "authors": [], "published": "", "journal_ref": ""}
+
+
+def safe_extract_tar(tar: tarfile.TarFile, dest: Path) -> int:
+    dest_real = dest.resolve()
+    count = 0
+    for member in tar.getmembers():
+        if not (member.isfile() or member.isdir()):
+            continue
+        target = (dest_real / member.name).resolve()
+        if not (target == dest_real or str(target).startswith(str(dest_real) + os.sep)):
+            continue
+        if member.isdir():
+            target.mkdir(parents=True, exist_ok=True)
+        else:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            src = tar.extractfile(member)
+            if src is not None:
+                with open(target, "wb") as out_f:
+                    shutil.copyfileobj(src, out_f)
+                count += 1
+    return count
+
+
+def download_arxiv_artifacts(arxiv_id: str, paper_dir: Path, force: bool = False) -> dict[str, Any]:
+    meta = fetch_arxiv_metadata(arxiv_id)
+    pdf_path = paper_dir / "paper.pdf"
+    tex_dir = paper_dir / "tex_src"
+    info: dict[str, Any] = {
+        "source_type": "arxiv",
+        "arxiv_id": arxiv_id,
+        "meta": meta,
+        "pdf_downloaded": False,
+        "tex_downloaded": False,
+        "notes": [],
+    }
+
+    # 1. PDF download
+    if pdf_path.exists() and not force:
+        info["pdf_downloaded"] = True
+    else:
+        pdf_url = f"https://arxiv.org/pdf/{urllib.parse.quote(arxiv_id)}.pdf"
+        try:
+            data, _ = http_get(pdf_url, timeout=45)
+            if data.startswith(b"%PDF"):
+                pdf_path.write_bytes(data)
+                info["pdf_downloaded"] = True
+            else:
+                info["notes"].append(f"PDF response from {pdf_url} did not start with %PDF")
+        except Exception as exc:
+            info["notes"].append(f"PDF download failed: {exc}")
+        time.sleep(0.5)
+
+    # 2. TeX e-print download
+    if tex_dir.exists() and any(tex_dir.rglob("*.tex")) and not force:
+        info["tex_downloaded"] = True
+    else:
+        eprint_url = f"https://arxiv.org/e-print/{urllib.parse.quote(arxiv_id)}"
+        try:
+            raw, _ = http_get(eprint_url, timeout=45)
+            if raw.startswith(b"%PDF"):
+                info["notes"].append("arXiv e-print is PDF-only (no TeX source available)")
+            else:
+                if tex_dir.exists():
+                    shutil.rmtree(tex_dir)
+                tex_dir.mkdir(parents=True, exist_ok=True)
+                extracted = False
+                # Attempt tar (gzip/bz2/xz/plain)
+                try:
+                    with tarfile.open(fileobj=io.BytesIO(raw), mode="r:*") as tf:
+                        n_files = safe_extract_tar(tf, tex_dir)
+                        if n_files > 0:
+                            extracted = True
+                except tarfile.TarError:
+                    pass
+                # Attempt single gzipped .tex file
+                if not extracted and raw[:2] == b"\x1f\x8b":
+                    try:
+                        decompressed = gzip.decompress(raw)
+                        if b"\\documentclass" in decompressed or b"\\begin{document}" in decompressed:
+                            (tex_dir / "main.tex").write_bytes(decompressed)
+                            extracted = True
+                    except Exception:
+                        pass
+                # Attempt plain .tex file
+                if not extracted and (b"\\documentclass" in raw or b"\\begin{document}" in raw):
+                    (tex_dir / "main.tex").write_bytes(raw)
+                    extracted = True
+
+                if extracted and any(tex_dir.rglob("*.tex")):
+                    info["tex_downloaded"] = True
+                else:
+                    info["notes"].append("e-print downloaded but no .tex files found")
+        except Exception as exc:
+            info["notes"].append(f"e-print download failed: {exc}")
+        time.sleep(0.5)
+
+    return info
+
+
+def ingest_local_source(src_path: Path, paper_dir: Path) -> dict[str, Any]:
+    src = src_path.expanduser().resolve()
+    pdf_path = paper_dir / "paper.pdf"
+    tex_dir = paper_dir / "tex_src"
+    info: dict[str, Any] = {
+        "source_type": "local",
+        "local_path": str(src),
+        "meta": {"title": src.stem, "authors": [], "published": "", "journal_ref": "local"},
+        "pdf_downloaded": False,
+        "tex_downloaded": False,
+        "notes": [],
+    }
+    if not src.exists():
+        info["notes"].append(f"Local path not found: {src}")
+        return info
+
+    if src.is_file():
+        if src.suffix.lower() == ".pdf":
+            shutil.copy2(src, pdf_path)
+            info["pdf_downloaded"] = True
+        elif src.suffix.lower() == ".tex":
+            tex_dir.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, tex_dir / src.name)
+            info["tex_downloaded"] = True
+        else:
+            info["notes"].append(f"Unsupported local file extension: {src.suffix}")
+    elif src.is_dir():
+        pdfs = sorted(src.glob("*.pdf"))
+        if pdfs:
+            shutil.copy2(pdfs[0], pdf_path)
+            info["pdf_downloaded"] = True
+        tex_files = list(src.rglob("*.tex"))
+        if tex_files:
+            tex_dir.mkdir(parents=True, exist_ok=True)
+            for tf in tex_files:
+                rel = tf.relative_to(src)
+                dst = tex_dir / rel
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(tf, dst)
+            info["tex_downloaded"] = True
+    return info
+
+
+def expand_tex_inputs(main_tex: Path, base_dir: Path, visited: set[Path], depth: int = 0) -> str:
+    if depth > 5 or main_tex.resolve() in visited:
+        return ""
+    visited.add(main_tex.resolve())
+    try:
+        raw = main_tex.read_text(encoding="utf-8", errors="replace")
+    except Exception:
+        return ""
+    clean = strip_tex_comments(raw)
+
+    def repl(match: re.Match[str]) -> str:
+        rel = match.group(1).strip()
+        cand = (main_tex.parent / rel)
+        if cand.suffix == "":
+            cand = cand.with_suffix(".tex")
+        if not cand.exists():
+            cand = base_dir / rel
+            if cand.suffix == "":
+                cand = cand.with_suffix(".tex")
+        if cand.exists() and cand.is_file():
+            return "\n" + expand_tex_inputs(cand, base_dir, visited, depth + 1) + "\n"
+        return match.group(0)
+
+    return re.sub(r"\\(?:input|include)\{([^}]+)\}", repl, clean)
+
+
+def find_main_tex(tex_dir: Path) -> Path | None:
+    tex_files = sorted(tex_dir.rglob("*.tex"))
+    if not tex_files:
+        return None
+    scored: list[tuple[int, int, Path]] = []
+    for tf in tex_files:
+        try:
+            content = tf.read_text(encoding="utf-8", errors="replace")
+        except Exception:
+            continue
+        score = 0
+        if "\\documentclass" in content:
+            score += 10
+        if "\\begin{document}" in content:
+            score += 10
+        if "\\begin{abstract}" in content or "\\section" in content:
+            score += 3
+        scored.append((score, len(content), tf))
+    scored.sort(key=lambda t: (t[0], t[1]), reverse=True)
+    return scored[0][2] if scored else None
+
+
+def extract_captions(tex_clean: str) -> list[dict[str, Any]]:
+    captions: list[dict[str, Any]] = []
+    for m in re.finditer(r"(?<!\\)(?:\\\\)*\\caption\*?(?=\s*[\[\{])", tex_clean):
+        i = m.end()
+        while i < len(tex_clean) and tex_clean[i].isspace():
+            i += 1
+        if i < len(tex_clean) and tex_clean[i] == "[":
+            _, i = read_balanced(tex_clean, i, "[", "]")
+            while i < len(tex_clean) and tex_clean[i].isspace():
+                i += 1
+        if i < len(tex_clean) and tex_clean[i] == "{":
+            body, _ = read_balanced(tex_clean, i, "{", "}")
+            if body is not None:
+                compact = " ".join(body.split())
+                captions.append({"text": compact, "length": len(compact)})
+    return captions
+
+
+def analyze_tex(tex_dir: Path, out_md: Path) -> dict[str, Any]:
+    main_tex = find_main_tex(tex_dir)
+    if main_tex is None:
+        return {}
+    full_tex = expand_tex_inputs(main_tex, tex_dir, set())
+
+    docclass_m = re.search(r"\\documentclass(?:\[[^\]]*\])?\{[^}]+\}", full_tex)
+    docclass = docclass_m.group(0) if docclass_m else "(unknown)"
+
+    packages: list[str] = []
+    for pm in re.finditer(r"\\usepackage(?:\[[^\]]*\])?\{([^}]+)\}", full_tex):
+        for pkg in pm.group(1).split(","):
+            pkg = pkg.strip()
+            if pkg and pkg not in packages:
+                packages.append(pkg)
+
+    # Abstract (standard \begin{abstract} or class-specific \RRabstract{...} / \abstract{...})
+    abs_m = re.search(r"\\begin\{abstract\}(.*?)\\end\{abstract\}", full_tex, re.S)
+    abstract = " ".join(abs_m.group(1).split()) if abs_m else ""
+    if not abstract:
+        alt_abs = re.search(r"\\(?:RRabstract|abstract)\{", full_tex)
+        if alt_abs:
+            body, _ = read_balanced(full_tex, alt_abs.end() - 1, "{", "}")
+            if body:
+                abstract = " ".join(body.split())
+
+    # Section hierarchy
+    sections: list[tuple[str, str]] = []
+    for sm in re.finditer(r"\\(section|subsection|subsubsection)\*?(?:\[[^\]]*\])?\{", full_tex):
+        brace_idx = sm.end() - 1
+        title, _ = read_balanced(full_tex, brace_idx, "{", "}")
+        if title is not None:
+            sections.append((sm.group(1), " ".join(title.split())))
+
+    # Theorem-like environments
+    thm_envs = ("assumption", "definition", "lemma", "proposition", "theorem", "corollary", "remark")
+    thm_counts: dict[str, int] = {k: 0 for k in thm_envs}
+    thm_with_opt_title = 0
+    thm_samples: list[str] = []
+    env_pat = re.compile(r"\\begin\{(" + "|".join(thm_envs) + r")\}\s*(\[[^\]]*\])?")
+    for tm in env_pat.finditer(full_tex):
+        kind = tm.group(1)
+        opt = (tm.group(2) or "").strip()
+        thm_counts[kind] += 1
+        if opt:
+            thm_with_opt_title += 1
+        if len(thm_samples) < 25:
+            snippet = " ".join(full_tex[tm.end() : tm.end() + 180].split())
+            thm_samples.append(f"- `{kind}{opt}`: {snippet[:140]}...")
+
+    # Captions
+    captions = extract_captions(full_tex)
+    cap_lens = [c["length"] for c in captions]
+    cap_median = round(statistics.median(cap_lens), 1) if cap_lens else 0
+    cap_max = max(cap_lens) if cap_lens else 0
+
+    # Plotting & table markup signals
+    inc_graphics = re.findall(r"\\includegraphics(?:\[[^\]]*\])?\{[^}]+\}", full_tex)
+    has_pgfplots = "\\begin{axis}" in full_tex or "pgfplots" in packages
+    has_tikz = "\\begin{tikzpicture}" in full_tex or "tikz" in packages
+    has_booktabs = "\\toprule" in full_tex or "booktabs" in packages
+    table_count = len(re.findall(r"\\begin\{table\*?\}", full_tex))
+    figure_count = len(re.findall(r"\\begin\{figure\*?\}", full_tex))
+
+    # Extract numerical experiments section(s)
+    num_excerpt = ""
+    sec_matches = list(re.finditer(r"\\section\*?(?:\[[^\]]*\])?\{", full_tex))
+    for idx_s, sm in enumerate(sec_matches):
+        title, _ = read_balanced(full_tex, sm.end() - 1, "{", "}")
+        if title and re.search(r"numerical|experiment|computational|example|simulation|benchmark|test", title, re.I):
+            start = sm.start()
+            end = sec_matches[idx_s + 1].start() if idx_s + 1 < len(sec_matches) else len(full_tex)
+            num_excerpt = full_tex[start:end][:12000]
+            break
+
+    # Extract introduction excerpt
+    intro_excerpt = ""
+    for idx_s, sm in enumerate(sec_matches[:2]):
+        title, _ = read_balanced(full_tex, sm.end() - 1, "{", "}")
+        if title and re.search(r"intro", title, re.I):
+            start = sm.start()
+            end = sec_matches[idx_s + 1].start() if idx_s + 1 < len(sec_matches) else len(full_tex)
+            intro_excerpt = full_tex[start:end][:10000]
+            break
+
+    # Macro declarations sample
+    macros = re.findall(r"\\(?:newcommand|renewcommand|DeclareMathOperator|newtheorem)\*?(?:\{[^}]+\}|\\[A-Za-z]+)[^\n]{0,120}", full_tex)
+
+    md_parts = [
+        f"# LaTeX Structural Digest (`{main_tex.relative_to(tex_dir)}`)",
+        "",
+        f"- **Document class**: `{docclass}`",
+        f"- **Packages ({len(packages)})**: `{', '.join(packages[:35])}`",
+        f"- **Sections**: {sum(1 for lvl, _ in sections if lvl == 'section')} top-level ({len(sections)} total)",
+        f"- **Theorem-like counts**: " + ", ".join(f"{k}={v}" for k, v in thm_counts.items() if v > 0),
+        f"- **Optional `[...]` theorem titles**: {thm_with_opt_title} / {sum(thm_counts.values())}",
+        f"- **Figures / Tables**: {figure_count} figures, {table_count} tables (pgfplots={has_pgfplots}, tikz={has_tikz}, booktabs={has_booktabs})",
+        f"- **Captions ({len(captions)})**: median={cap_median} chars, max={cap_max} chars",
+        "",
+        "## Abstract",
+        abstract or "(not found in \\begin{abstract})",
+        "",
+        "## Section Outline",
+    ]
+    for lvl, title in sections[:80]:
+        indent = "  " * (0 if lvl == "section" else (1 if lvl == "subsection" else 2))
+        md_parts.append(f"{indent}- {title}")
+
+    md_parts += ["", "## Theorem-like Environment Samples"] + (thm_samples or ["(none found)"])
+    md_parts += ["", "## Figure & Table Captions"]
+    for idx_c, c in enumerate(captions[:30], 1):
+        md_parts.append(f"{idx_c}. ({c['length']} chars) {c['text']}")
+    if not captions:
+        md_parts.append("(none found)")
+
+    md_parts += ["", "## Figure Inclusion & Macro Samples"]
+    for ig in inc_graphics[:20]:
+        md_parts.append(f"- `{ig}`")
+    for mc in macros[:25]:
+        md_parts.append(f"- `{mc.strip()}`")
+
+    if intro_excerpt:
+        md_parts += ["", "## Introduction Excerpt (LaTeX)", "```latex", intro_excerpt, "```"]
+    if num_excerpt:
+        md_parts += ["", "## Numerical Experiments Excerpt (LaTeX)", "```latex", num_excerpt, "```"]
+
+    out_md.write_text("\n".join(md_parts) + "\n", encoding="utf-8")
+
+    return {
+        "main_tex": str(main_tex.relative_to(tex_dir)),
+        "documentclass": docclass,
+        "top_sections": sum(1 for lvl, _ in sections if lvl == "section"),
+        "theorem_counts": thm_counts,
+        "theorem_total": sum(thm_counts.values()),
+        "theorem_opt_titles": thm_with_opt_title,
+        "figure_count": figure_count,
+        "table_count": table_count,
+        "caption_count": len(captions),
+        "caption_median_chars": cap_median,
+        "caption_max_chars": cap_max,
+        "has_pgfplots": has_pgfplots,
+        "has_tikz": has_tikz,
+        "has_booktabs": has_booktabs,
+    }
+
+
+def analyze_pdf(
+    pdf_path: Path,
+    paper_dir: Path,
+    max_fig_pages: int = 4,
+    dpi: int = 150,
+) -> dict[str, Any]:
+    stats: dict[str, Any] = {
+        "pages": 0,
+        "pdf_title": "",
+        "text_extracted": False,
+        "figure_pages": [],
+        "rendered_images": [],
+        "pdf_caption_samples": [],
+    }
+    if not pdf_path.exists():
+        return stats
+
+    if shutil.which("pdfinfo"):
+        res = subprocess.run(["pdfinfo", str(pdf_path)], capture_output=True, text=True)
+        if res.returncode == 0:
+            for line in res.stdout.splitlines():
+                if line.startswith("Pages:"):
+                    try:
+                        stats["pages"] = int(line.split(":", 1)[1].strip())
+                    except ValueError:
+                        pass
+                elif line.startswith("Title:"):
+                    stats["pdf_title"] = line.split(":", 1)[1].strip()
+
+    text_path = paper_dir / "text.txt"
+    pages_text: list[str] = []
+    if shutil.which("pdftotext"):
+        res = subprocess.run(["pdftotext", str(pdf_path), str(text_path)], capture_output=True, text=True)
+        if res.returncode == 0 and text_path.exists():
+            stats["text_extracted"] = True
+            full_text = text_path.read_text(encoding="utf-8", errors="replace")
+            pages_text = full_text.split("\f")
+            if pages_text and not pages_text[-1].strip():
+                pages_text = pages_text[:-1]
+            if stats["pages"] == 0:
+                stats["pages"] = len(pages_text)
+
+    # Score pages for actual figure/table captions (line-start captions first, fallback to mentions)
+    fig_cap_pat = re.compile(
+        r"(?m)^\s*(?:Figure|Fig\.|FIG\.)\s*[A-Z]?\d+(?:\.\d+)?(?:\s*[:.\-\u2014]|\s*$)"
+    )
+    tab_cap_pat = re.compile(
+        r"(?m)^\s*(?:Table|TABLE)\s*[A-Z]?\d+(?:\.\d+)?(?:\s*[:.\-\u2014]|\s*$)"
+    )
+    scored_pages: list[tuple[float, int, bool, bool]] = []
+    fallback_pages: list[tuple[float, int, bool, bool]] = []
+
+    for p_idx, ptxt in enumerate(pages_text, 1):
+        fig_caps = fig_cap_pat.findall(ptxt)
+        tab_caps = tab_cap_pat.findall(ptxt)
+        if fig_caps or tab_caps:
+            for cm in re.finditer(
+                r"(?m)^\s*(?:Figure|Fig\.|FIG\.|Table|TABLE)\s*[A-Z]?\d+(?:\.\d+)?[^\n]{0,220}",
+                ptxt,
+            ):
+                if len(stats["pdf_caption_samples"]) < 15:
+                    stats["pdf_caption_samples"].append(f"p.{p_idx}: {' '.join(cm.group(0).split())}")
+            score = 5.0 * len(fig_caps) + 4.0 * len(tab_caps)
+            # Prefer data/result figure pages over pure domain-setup diagrams or title pages
+            if re.search(
+                r"\b(convergence|error|rate|order|curve|noise|residual|iteration|comparison|spectrum|singular|surface)\b",
+                ptxt,
+                re.I,
+            ):
+                score += 2.0
+            if p_idx == 1:
+                score -= 2.0
+            scored_pages.append((score, p_idx, bool(fig_caps), bool(tab_caps)))
+            continue
+
+        # Fallback if a PDF has non-standard caption formatting
+        fig_hits = set(re.findall(r"\b(?:Figure|Fig\.|FIG\.)\s*(\d+)", ptxt))
+        tab_hits = set(re.findall(r"\b(?:Table|TABLE)\s*(\d+)", ptxt))
+        if fig_hits or tab_hits:
+            score = 2.0 * len(fig_hits) + 1.5 * len(tab_hits)
+            if p_idx == 1:
+                score -= 2.0
+            if len(re.findall(r"\[\d+\]", ptxt)) > 15 and not fig_hits:
+                score -= 5.0
+            if score > 0:
+                fallback_pages.append((score, p_idx, bool(fig_hits), bool(tab_hits)))
+
+    candidates = scored_pages if scored_pages else fallback_pages
+    candidates.sort(key=lambda t: (-t[0], t[1]))
+    chosen: list[int] = []
+    # Prefer at least one table page if present and budget >= 2
+    tab_only = [p for _, p, has_f, has_t in candidates if has_t and not has_f]
+    if max_fig_pages >= 2 and tab_only:
+        chosen.append(tab_only[0])
+    for _, p, _, _ in candidates:
+        if len(chosen) >= max_fig_pages:
+            break
+        if p not in chosen:
+            chosen.append(p)
+    chosen.sort()
+    stats["figure_pages"] = chosen
+
+    # Render chosen pages with pdftoppm
+    if chosen and shutil.which("pdftoppm"):
+        fig_dir = paper_dir / "figures"
+        fig_dir.mkdir(parents=True, exist_ok=True)
+        for p_num in chosen:
+            prefix = fig_dir / f"page_{p_num:03d}"
+            png_path = fig_dir / f"page_{p_num:03d}.png"
+            if not png_path.exists():
+                subprocess.run(
+                    [
+                        "pdftoppm",
+                        "-png",
+                        "-r",
+                        str(dpi),
+                        "-f",
+                        str(p_num),
+                        "-l",
+                        str(p_num),
+                        "-singlefile",
+                        str(pdf_path),
+                        str(prefix),
+                    ],
+                    capture_output=True,
+                    text=True,
+                )
+            if png_path.exists():
+                stats["rendered_images"].append(str(png_path.relative_to(paper_dir.parent.parent)))
+
+    return stats
+
+
+def write_corpus_index(corpus_dir: Path, records: list[dict[str, Any]]) -> None:
+    lines = [
+        "# Prepared Authoritative Literature Corpus Index",
+        "",
+        f"- **Total papers**: {len(records)}",
+        f"- **Corpus directory**: `{corpus_dir}`",
+        "",
+        "| ID | Source | Title | Year / Venue | Pages | `.tex` | Thm/Lem (`[...]` titles) | Captions (med/max chars) | Rendered Figure Pages |",
+        "| :--- | :--- | :--- | :--- | ---: | :---: | :--- | :--- | :--- |",
+    ]
+    for r in records:
+        pid = r["id"]
+        meta = r.get("meta") or {}
+        title = (meta.get("title") or r.get("pdf_stats", {}).get("pdf_title") or pid).replace("|", "/")
+        if len(title) > 70:
+            title = title[:67] + "..."
+        yr_venue = " / ".join(x for x in [meta.get("published", "")[:4], meta.get("journal_ref", "")] if x) or r.get("arxiv_id") or "local"
+        pdf_s = r.get("pdf_stats") or {}
+        tex_s = r.get("tex_stats") or {}
+        has_tex = "yes" if tex_s else "no"
+        thm_col = f"{tex_s.get('theorem_total', 0)} ({tex_s.get('theorem_opt_titles', 0)})" if tex_s else "-"
+        cap_col = (
+            f"{tex_s.get('caption_median_chars', 0)} / {tex_s.get('caption_max_chars', 0)}"
+            if tex_s and tex_s.get("caption_count", 0) > 0
+            else "-"
+        )
+        figs = ", ".join(f"p.{p}" for p in pdf_s.get("figure_pages", [])) or "-"
+        src_label = f"arXiv:{r['arxiv_id']}" if r.get("source_type") == "arxiv" else "local"
+        lines.append(
+            f"| `{pid}` | {src_label} | {title} | {yr_venue} | {pdf_s.get('pages', 0)} | {has_tex} | {thm_col} | {cap_col} | {figs} |"
+        )
+
+    lines += ["", "## Per-Paper Files (relative to corpus root)"]
+    for r in records:
+        pid = r["id"]
+        meta = r.get("meta") or {}
+        lines.append(f"\n### `{pid}` — {meta.get('title') or pid}")
+        if meta.get("authors"):
+            authors = ", ".join(meta["authors"][:6]) + (" et al." if len(meta["authors"]) > 6 else "")
+            lines.append(f"- **Authors**: {authors}")
+        if meta.get("journal_ref"):
+            lines.append(f"- **Journal ref**: {meta['journal_ref']}")
+        if r.get("tex_excerpt"):
+            lines.append(f"- **LaTeX structural digest**: `{r['tex_excerpt']}`")
+        if r.get("text_file"):
+            lines.append(f"- **Extracted PDF text**: `{r['text_file']}`")
+        imgs = (r.get("pdf_stats") or {}).get("rendered_images") or []
+        if imgs:
+            lines.append("- **Rendered figure/table pages**: " + ", ".join(f"`{im}`" for im in imgs))
+        if r.get("notes"):
+            lines.append("- **Notes**: " + "; ".join(r["notes"]))
+
+    (corpus_dir / "CORPUS_INDEX.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Prepare authoritative literature corpus for AGY + Codex co-study.")
+    ap.add_argument("--search", help="Search arXiv metadata only (unless --out is also provided with --download)")
+    ap.add_argument("--max-results", type=int, default=8, help="Max arXiv search results (default: 8)")
+    ap.add_argument("--download", action="store_true", help="When used with --search and --out, download top results")
+    ap.add_argument("--out", help="Benchmark root directory (creates <out>/corpus/)")
+    ap.add_argument("--arxiv", nargs="*", default=[], help="arXiv IDs or URLs to fetch (.tex + PDF)")
+    ap.add_argument("--local", nargs="*", default=[], help="Local PDF files, .tex files, or directories to ingest")
+    ap.add_argument("--max-fig-pages", type=int, default=4, help="Max rendered figure/table PNG pages per paper (default: 4)")
+    ap.add_argument("--dpi", type=int, default=150, help="PNG render DPI for figure pages (default: 150)")
+    ap.add_argument("--force", action="store_true", help="Re-download existing artifacts")
+    ap.add_argument("--json", action="store_true", help="Print JSON output for --search")
+    args = ap.parse_args()
+
+    arxiv_ids = [normalize_arxiv_id(x) for x in args.arxiv if x.strip()]
+
+    if args.search:
+        hits = search_arxiv(args.search, args.max_results)
+        if args.json and not (args.download and args.out):
+            print(json.dumps(hits, indent=2, ensure_ascii=False))
+            return 0
+        print(f"# arXiv Search Results ({len(hits)} hits for `{args.search}`)\n")
+        print("| arXiv ID | Date | Cat | Journal Ref | Title | Authors |")
+        print("| :--- | :--- | :--- | :--- | :--- | :--- |")
+        for h in hits:
+            auth = ", ".join(h["authors"][:3]) + (" et al." if len(h["authors"]) > 3 else "")
+            print(
+                f"| `{h['arxiv_id']}` | {h['published']} | `{h['primary_category']}` | "
+                f"{h['journal_ref'] or '-'} | {h['title'].replace('|', '/')} | {auth} |"
+            )
+        if not (args.download and args.out):
+            return 0
+        for h in hits:
+            if h["arxiv_id"] not in arxiv_ids:
+                arxiv_ids.append(h["arxiv_id"])
+
+    if not args.out:
+        ap.error("--out is required unless running --search discovery only")
+    if not arxiv_ids and not args.local:
+        ap.error("Provide at least one --arxiv ID, --local path, or --search --download")
+
+    out_root = Path(args.out).expanduser().resolve()
+    corpus_dir = out_root / "corpus"
+    papers_dir = corpus_dir / "papers"
+    papers_dir.mkdir(parents=True, exist_ok=True)
+
+    records: list[dict[str, Any]] = []
+    idx = 0
+
+    for aid in arxiv_ids:
+        idx += 1
+        pid = f"P{idx}"
+        slug = re.sub(r"[^A-Za-z0-9._-]+", "_", aid)
+        pdir = papers_dir / f"{pid}_{slug}"
+        pdir.mkdir(parents=True, exist_ok=True)
+        print(f"[{pid}] Fetching arXiv:{aid} ...", file=sys.stderr)
+        rec = download_arxiv_artifacts(aid, pdir, force=args.force)
+        rec["id"] = pid
+        rec["dir"] = str(pdir.relative_to(corpus_dir))
+        if rec.get("tex_downloaded"):
+            tex_md = pdir / "tex_excerpt.md"
+            rec["tex_stats"] = analyze_tex(pdir / "tex_src", tex_md)
+            if tex_md.exists():
+                rec["tex_excerpt"] = str(tex_md.relative_to(corpus_dir))
+        if rec.get("pdf_downloaded"):
+            rec["pdf_stats"] = analyze_pdf(pdir / "paper.pdf", pdir, max_fig_pages=args.max_fig_pages, dpi=args.dpi)
+            if (pdir / "text.txt").exists():
+                rec["text_file"] = str((pdir / "text.txt").relative_to(corpus_dir))
+        records.append(rec)
+
+    for loc in args.local:
+        idx += 1
+        pid = f"P{idx}"
+        src_p = Path(loc).expanduser()
+        slug = re.sub(r"[^A-Za-z0-9._-]+", "_", src_p.stem)[:40] or "local"
+        pdir = papers_dir / f"{pid}_{slug}"
+        pdir.mkdir(parents=True, exist_ok=True)
+        print(f"[{pid}] Ingesting local:{src_p} ...", file=sys.stderr)
+        rec = ingest_local_source(src_p, pdir)
+        rec["id"] = pid
+        rec["dir"] = str(pdir.relative_to(corpus_dir))
+        if rec.get("tex_downloaded"):
+            tex_md = pdir / "tex_excerpt.md"
+            rec["tex_stats"] = analyze_tex(pdir / "tex_src", tex_md)
+            if tex_md.exists():
+                rec["tex_excerpt"] = str(tex_md.relative_to(corpus_dir))
+        if rec.get("pdf_downloaded"):
+            rec["pdf_stats"] = analyze_pdf(pdir / "paper.pdf", pdir, max_fig_pages=args.max_fig_pages, dpi=args.dpi)
+            if (pdir / "text.txt").exists():
+                rec["text_file"] = str((pdir / "text.txt").relative_to(corpus_dir))
+        records.append(rec)
+
+    manifest = {
+        "schema_version": 1,
+        "corpus_dir": str(corpus_dir),
+        "paper_count": len(records),
+        "papers": records,
+    }
+    (corpus_dir / "manifest.json").write_text(
+        json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    write_corpus_index(corpus_dir, records)
+
+    print(f"Prepared corpus at {corpus_dir} ({len(records)} paper(s)).")
+    print(f"Index: {corpus_dir / 'CORPUS_INDEX.md'}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

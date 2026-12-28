@@ -1,11 +1,11 @@
 {
   "name": "comp-math-writing",
   "displayName": "Computational Math Writing & Figures",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "repository": "https://github.com/sweettooth8/Everything4Math",
-  "description": "Top-journal standards (SINUM, SISC, SIIMS, Inverse Problems) for computational mathematics: joint AGY + Codex literature co-study, arXiv v1->vN journal referee distillation, empirically calibrated SINUM referee panel, manuscript benchmarking, and publication-grade vector figures.",
+  "description": "Top-journal standards (SINUM, Math. Comp., SISC, SIIMS, Inverse Problems) for computational mathematics: joint AGY + Codex literature co-study, arXiv v1->vN journal referee distillation, empirically calibrated SINUM & Math. Comp. referee panels, manuscript benchmarking, and publication-grade vector figures.",
   "suggestedPrompts": [
-    "用 sinum-referee 对我的手稿做 AGY + Codex 双审稿人模拟审稿，逐条排查 SINUM 雷区与硬指标",
+    "用 math-comp-referee 或 sinum-referee 对我的手稿做 AGY + Codex 双审稿人模拟审稿，逐条排查顶刊雷区与硬指标",
     "用 journal-referee-distiller 挖掘目标期刊近三年 arXiv 多版本论文，提炼该期刊专属审稿专家 skill",
     "联合 Codex 学习 3-5 篇目标期刊权威文献，生成 Style Dossier 后按标准润色全文并重绘矢量图"
   ]

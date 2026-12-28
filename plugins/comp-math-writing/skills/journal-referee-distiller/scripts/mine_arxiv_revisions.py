@@ -85,14 +85,14 @@ JOURNAL_PRESETS: dict[str, dict[str, Any]] = {
         "match_regex": r"\bInverse\s+Problems\b",
     },
     "mcomp": {
-        "display": "Mathematics of Computation",
+        "display": "Mathematics of Computation (Math. Comp.)",
         "queries": [
-            'jr:"Math. Comp."',
-            'jr:"Mathematics of Computation"',
+            'cat:math.NA AND jr:"Math. Comp."',
+            'cat:math.NA AND jr:"Mathematics of Computation"',
             'cat:math.NA AND co:"Math. Comp."',
             'cat:math.NA AND co:"Mathematics of Computation"',
         ],
-        "match_regex": r"(?:Math(?:ematics)?\.?\s+(?:of\s+)?Comp(?:utation)?\.?)",
+        "match_regex": r"(?<!Appl\.\s)(?<!Appl\s)(?<!Applied\s)\b(?:Mathematics\s+of\s+Computation|Math\.?\s+Comp\.?(?!ut))\b",
     },
     "nm": {
         "display": "Numerische Mathematik",

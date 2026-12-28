@@ -18,11 +18,11 @@
 4. **不附加投稿系统样板章节**：不自动添加 `Data availability`、`Competing interests`、`Ethical approval`、`CRediT` 等尾部声明。
 5. **联合文献学习与写作/绘图联动**：改稿或画图前优先通过 `math-literature-co-study` 联合 Codex 学习 3–7 篇目标期刊权威文献并沉淀 `style-dossier.md`，再联动写作润色与绘图。
 6. **六步学术摘要框架**：严格按“问题背景 → 成熟方法 → 新进展 → 新方法不足 → 本文最新方法 → 理论与数值验证”组织摘要（前 4 步占 ~35–40%，后 2 步占 ~60–65%）。
-7. **基于实证的期刊审稿专家评审**：投稿前调用对应期刊的实证审稿 Skill（如 `sinum-referee`）做单/双审稿人预审，或使用 `journal-referee-distiller` 为新目标期刊提炼审稿专家。
+7. **基于实证的期刊审稿专家评审**：投稿前调用对应期刊的实证审稿 Skill（如 `sinum-referee`、`math-comp-referee`）做单/双审稿人预审，或使用 `journal-referee-distiller` 为新目标期刊提炼审稿专家。
 
 ---
 
-### 内置 5 个 Skills
+### 内置 6 个 Skills
 
 | Skill | 定位与能力 |
 | :--- | :--- |
@@ -31,6 +31,7 @@
 | **`math-publication-figures`** | 消费 `style-dossier.md` 与权威文献图表样张，强制执行绘图前视觉风格选型，配置 1:1 期刊 `\textwidth` 的原生 LaTeX/PGF 字体排版（内置 `L2+L3` / `B1+B2` / `S1+S3` 配方 [sinum-sisc-style-recipes.md](./skills/math-publication-figures/references/sinum-sisc-style-recipes.md)）与后渲染矢量 PDF/PNG 边距及视觉检查。 |
 | **`journal-referee-distiller`** | 通用闭审顶刊审稿人反推引擎：通过 [mine_arxiv_revisions.py](./skills/journal-referee-distiller/scripts/mine_arxiv_revisions.py) 挖掘目标期刊近几年 arXiv 多版本（`v1 → vN`）已发表论文并做 LaTeX 语义 diff，再由 [run_codex_distill.py](./skills/journal-referee-distiller/scripts/run_codex_distill.py) 联合 AGY + Codex 反推硬指标与高频雷区，生成新的 `<journal>-referee` Skill。 |
 | **`sinum-referee`** | 基于 **2024–2026 年 SINUM Vol. 62–64 的 15 篇实质修订多版本论文**，由 AGY + Codex 联合提炼的 SINUM 审稿专家与编委 Skill（实证证据见 [sinum-evidence-2024-2026.md](./skills/sinum-referee/references/sinum-evidence-2024-2026.md)）。固化 7 条 SINUM 硬指标、高频拒稿/大修雷区、5 条数值分析审稿本能与非补偿性裁决规则，支持快速单审与 **AGY + Codex 双审稿人编委裁决模式**。 |
+| **`math-comp-referee`** | 基于 **2024–2026 年 AMS *Mathematics of Computation* Vol. 93–95 的 18 篇 `math.NA` 多版本论文（17 篇实质修订 + 1 篇小修对照）**，由 AGY + Codex 联合提炼的 *Math. Comp.* 审稿专家与编委 Skill（实证证据见 [math-comp-evidence-2024-2026.md](./skills/math-comp-referee/references/math-comp-evidence-2024-2026.md)）。固化 8 条 *Math. Comp.* 硬指标（泛函/迹对偶严谨性、定量收敛阶与锐度、隐含参数依赖、离散相容性与装配闭环、人造解核验与算法成本/精度披露）、5 条 AMS 数值分析审稿本能，支持单审与 **AGY + Codex 双审稿人编委裁决模式**。 |
 
 ---
 
@@ -49,8 +50,8 @@
 
 - **联合学习文献并改稿**：
   > “用 `math-literature-co-study` 联合 Codex 学习 4 篇 *SINUM* / *Inverse Problems* 相关权威文献，生成 `style-dossier.md`，确认后按该标准修改我的 `manuscript.tex`。”
-- **SINUM 投稿前双审稿人模拟评审**：
-  > “用 `sinum-referee` 的双审稿人模式（AGY + Codex）审查我的 `manuscript.tex` 和 `figs/*.png`，输出编委裁决信、共识硬伤和逐条修改清单。”
+- **SINUM / Math. Comp. 投稿前双审稿人模拟评审**：
+  > “用 `math-comp-referee`（或 `sinum-referee`）的双审稿人模式（AGY + Codex）审查我的 `manuscript.tex` 和 `figs/*.png`，输出编委裁决信、共识硬伤和逐条修改清单。”
 - **为其他顶刊提炼审稿专家**：
   > “用 `journal-referee-distiller` 挖掘 *SISC*（或 *Inverse Problems*）近三年多版本 arXiv 论文，联合 Codex 提炼生成对应的 `<journal>-referee` Skill。”
 - **顶刊矢量重绘**：
@@ -80,6 +81,11 @@ comp-math-writing/
     │   ├── SKILL.md
     │   └── references/
     │       ├── sinum-evidence-2024-2026.md
+    │       └── referee-report-template.md
+    ├── math-comp-referee/
+    │   ├── SKILL.md
+    │   └── references/
+    │       ├── math-comp-evidence-2024-2026.md
     │       └── referee-report-template.md
     ├── math-literature-co-study/
     │   ├── SKILL.md

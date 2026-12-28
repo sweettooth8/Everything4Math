@@ -12,7 +12,7 @@ A curated collection of AI agent plugins and skills for computational and applie
 
 | Plugin | Version | Description | Docs |
 | :--- | :---: | :--- | :--- |
-| **`comp-math-writing`** | `1.2.0` | End-to-end top-journal writing, literature co-study, peer-review, and vector figure suite for *SINUM*, *SISC*, *SIIMS*, *Inverse Problems*, *Math. Comp.*, *Numer. Math.*, and *JCP*. Bundles 7 global manuscript/review guardrails and 5 coordinated skills: `math-literature-co-study`, `math-paper-style-benchmark`, `math-publication-figures`, `journal-referee-distiller`, and `sinum-referee`. | [中文](./plugins/comp-math-writing/README.md) / [EN](./plugins/comp-math-writing/README_en.md) |
+| **`comp-math-writing`** | `1.3.0` | End-to-end top-journal writing, literature co-study, peer-review, and vector figure suite for *SINUM*, *SISC*, *SIIMS*, *Inverse Problems*, *Math. Comp.*, *Numer. Math.*, and *JCP*. Bundles 7 global manuscript/review guardrails and 6 coordinated skills: `math-literature-co-study`, `math-paper-style-benchmark`, `math-publication-figures`, `journal-referee-distiller`, `sinum-referee`, and `math-comp-referee`. | [中文](./plugins/comp-math-writing/README.md) / [EN](./plugins/comp-math-writing/README_en.md) |
 
 ### 2. Standalone Skills
 

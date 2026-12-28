@@ -24,24 +24,29 @@ A curated collection of AI agent plugins and skills for computational and applie
 
 ## Quick Installation
 
-### Install the `comp-math-writing` plugin (Antigravity)
-
-Copy `plugins/comp-math-writing` into your Antigravity global plugins directory:
-
-- **Linux / macOS**: `~/.gemini/config/plugins/comp-math-writing/`
-- **Windows**: `%USERPROFILE%\.gemini\config\plugins\comp-math-writing\`
+Use the bundled cross-agent installer [install.sh](./install.sh) to install either a **full Antigravity plugin** or **any individual skill** (for Antigravity, project `.agents/skills`, Claude Code, Codex, or a custom directory):
 
 ```bash
-mkdir -p ~/.gemini/config/plugins
-cp -r plugins/comp-math-writing ~/.gemini/config/plugins/
+git clone https://github.com/sweettooth8/Everything4Math.git
+cd Everything4Math
+
+# List all plugins and individually installable skills
+./install.sh --list
+
+# 1) Install full Antigravity plugin (copy mode)
+./install.sh --plugin comp-math-writing
+
+# 2) Contributor symlink mode (live reload directly from the repo)
+./install.sh --plugin comp-math-writing --link
+
+# 3) Install any individual skill (standalone or plugin-bundled)
+./install.sh --skill sinum-referee --target antigravity    # ~/.gemini/config/skills/
+./install.sh --skill sinum-referee --target claude         # ~/.claude/skills/
+./install.sh --skill sinum-referee --target codex          # ~/.codex/skills/
+./install.sh --skill nsfc-math-proposal --target workspace # ./.agents/skills/
 ```
 
-### Install a standalone skill (`nsfc-math-proposal`)
-
-Copy `skills/nsfc-math-proposal` into your global or workspace skills folder:
-
-- **Global**: `~/.gemini/config/skills/nsfc-math-proposal/`
-- **Workspace**: `<workspace>/.agents/skills/nsfc-math-proposal/`
+> **Windows manual install**: copy `plugins/comp-math-writing` to `%USERPROFILE%\.gemini\config\plugins\comp-math-writing\`, or copy any individual skill folder into your agent's `skills/` directory.
 
 ---
 
@@ -51,6 +56,9 @@ Copy `skills/nsfc-math-proposal` into your global or workspace skills folder:
 Everything4Math/
 ├── README.md                              # Default (Simplified Chinese)
 ├── README_en.md                           # English documentation
+├── LICENSE                                # MIT License
+├── .gitignore
+├── install.sh                             # Portable installer (plugin / single skill / --link)
 ├── plugins/
 │   └── comp-math-writing/                 # Computational math writing, co-study, referee & figures plugin
 │       ├── plugin.json

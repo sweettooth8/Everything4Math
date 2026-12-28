@@ -24,25 +24,29 @@
 
 ## 快速安装
 
-### 安装 `comp-math-writing` 插件（Antigravity）
-
-将 `plugins/comp-math-writing` 复制到本机 Antigravity 全局插件目录即可自动加载生效：
-
-- **Linux / macOS**：`~/.gemini/config/plugins/comp-math-writing/`
-- **Windows**：`%USERPROFILE%\.gemini\config\plugins\comp-math-writing\`
+仓库内置跨 Agent 安装脚本 [install.sh](./install.sh)，同时支持 **整包插件安装**（Antigravity）与 **单 Skill 按需安装**（Antigravity / 项目 `.agents/skills` / Claude Code / Codex）：
 
 ```bash
-# 示例（克隆仓库后复制）
-mkdir -p ~/.gemini/config/plugins
-cp -r plugins/comp-math-writing ~/.gemini/config/plugins/
+git clone https://github.com/sweettooth8/Everything4Math.git
+cd Everything4Math
+
+# 查看全部可用插件与技能
+./install.sh --list
+
+# 1) 安装完整 Antigravity 插件（普通复制模式）
+./install.sh --plugin comp-math-writing
+
+# 2) 开发者软链接模式（改仓库即刻热加载生效，推荐）
+./install.sh --plugin comp-math-writing --link
+
+# 3) 按需单独安装任意一个 Skill（如只装 sinum-referee 或 nsfc-math-proposal）
+./install.sh --skill sinum-referee --target antigravity   # ~/.gemini/config/skills/
+./install.sh --skill sinum-referee --target claude        # ~/.claude/skills/
+./install.sh --skill sinum-referee --target codex         # ~/.codex/skills/
+./install.sh --skill nsfc-math-proposal --target workspace # ./.agents/skills/
 ```
 
-### 安装独立 Skill（`nsfc-math-proposal`）
-
-将 `skills/nsfc-math-proposal` 复制到全局或项目工作区的 Skills 目录：
-
-- **全局**：`~/.gemini/config/skills/nsfc-math-proposal/`
-- **单项目**：`<workspace>/.agents/skills/nsfc-math-proposal/`
+> **Windows 手动安装**：直接将 `plugins/comp-math-writing` 复制到 `%USERPROFILE%\.gemini\config\plugins\comp-math-writing\`，或将单个 Skill 目录复制到对应工具的 `skills/` 目录。
 
 ---
 
@@ -52,6 +56,9 @@ cp -r plugins/comp-math-writing ~/.gemini/config/plugins/
 Everything4Math/
 ├── README.md                              # 简体中文说明（默认）
 ├── README_en.md                           # English documentation
+├── LICENSE                                # MIT License
+├── .gitignore
+├── install.sh                             # 一键安装脚本（支持插件整包 / 单 Skill / --link 软链）
 ├── plugins/
 │   └── comp-math-writing/                 # 计算数学顶刊写作、协同文献学习、审稿与绘图插件
 │       ├── plugin.json

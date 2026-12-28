@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# Agent / benchmark scratch artifacts
+.comp-math-benchmark/
+*.log
+*.meta.json
+
+# OS & editor clutter
+.DS_Store
+Thumbs.db
+*~
+*.swp
+.vscode/
+.idea/

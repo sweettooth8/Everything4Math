@@ -1,12 +1,12 @@
 {
   "name": "comp-math-writing",
   "displayName": "Computational Math Writing & Figures",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "repository": "https://github.com/sweettooth8/Everything4Math",
-  "description": "Top-journal writing, quantitative literature profiling, referee suites, and vector figures for computational mathematics: full SINUM skill suite (sinum, sinum-study with 36-paper 2024-2026 quantitative baseline, sinum-referee), Math. Comp. referee panel, joint AGY + Codex co-study, and publication-grade 1:1 vector plots.",
+  "description": "Top-journal writing, quantitative literature profiling, referee suites, and vector figures for computational mathematics: complete SINUM skill suite (sinum, sinum-study with 36-paper 2024-2026 baseline, study-grounded sinum-write, sinum-referee), Math. Comp. referee panel, joint AGY + Codex co-study, and publication-grade 1:1 vector plots.",
   "suggestedPrompts": [
     "启动 sinum-study 学习 SINUM 上【你的细分领域】近年录用文献，量化统计摘要/引言/各章字数、图数与各类图片占比并对比我的手稿",
-    "按 sinum 套件全流程推进我的论文：先定量学习同领域 SINUM 文献，再对标修改正文与矢量图，最后跑 AGY + Codex 双审稿人预审",
-    "用 math-comp-referee 或 sinum-referee 的双审稿人模式（AGY + Codex）排查我的手稿雷区与硬指标"
+    "用 sinum-write 严格基于 sinum-study 学到的 sinum-dossier.md 与 QUANT_PROFILE.md 改写我的论文，并输出写前后定量对比与溯源表",
+    "按 sinum 套件全流程推进我的论文：sinum-study 定量学习 → sinum-write 执笔 + 矢量重绘 → sinum-referee 双审稿人预审"
   ]
 }

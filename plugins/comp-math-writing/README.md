@@ -21,14 +21,15 @@
 
 ---
 
-### 内置 8 个 Skills（期刊套件组 + 通用底层引擎）
+### 内置 9 个 Skills（期刊套件组 + 通用底层引擎）
 
-#### 1. `sinum` 期刊套件组（SINUM 全流程闭环）
+#### 1. `sinum` 期刊套件组（SINUM 学-写-审全流程闭环）
 
 | Skill | 定位与能力 |
 | :--- | :--- |
-| **`sinum`** | **SINUM 总控路由入口**：按论文所处阶段串联“同领域文献定性+定量学习（`sinum-study`）→ 写作与 1:1 矢量绘图对标（`math-paper-style-benchmark` + `math-publication-figures`）→ 投稿前双审稿人模拟评审（`sinum-referee`）”。 |
+| **`sinum`** | **SINUM 总控路由入口**：按论文所处阶段串联“同领域文献定性+定量学习（`sinum-study`）→ 基于 Study 结果强约束执笔（`sinum-write` + `math-publication-figures`）→ 投稿前双审稿人模拟评审（`sinum-referee`）”。 |
 | **`sinum-study`** | **SINUM 同领域录用文献定性学习 + 四维定量画像**：内置 **2024–2026 年 36 篇 SINUM Vol. 62–64 已录用论文 Tier-1 全刊定量基线**（[sinum-quant-baseline-2024-2026.md](./skills/sinum-study/references/sinum-quant-baseline-2024-2026.md) 与 [sinum-baseline-2024-2026.json](./skills/sinum-study/references/sinum-baseline-2024-2026.json)）；按用户指定细分领域抓取已录用 SINUM 论文，输出逐篇与汇总统计（Mean/Median/IQR：摘要字数、Introduction 字数与占比、各章节篇幅预算、定理密度、每篇图数/子图数、AGY + Codex 双模型视觉校验后的 **7 大类图片占比**与 **3 大类表格占比**、细分领域 vs. SINUM 全刊差异、以及用户手稿偏离度体检），沉淀 `sinum-dossier.md`。 |
+| **`sinum-write`** | **基于 Study 结果的 SINUM 写作与改稿引擎**：强制执行 **先学后写门控（Study-Before-Write Gate）**，无 `sinum-dossier.md` + `QUANT_PROFILE.md` 不泛泛动笔；动笔前构建显式 **Study-to-Write 写作契约**，将学到的定性叙事/定理编排/实验递进与定量 IQR 预算逐项绑定到各章节，并在执笔阶段前置规避 `sinum-referee` 的 7 条硬指标雷区；写完后强制重跑 `quant_profile_corpus.py` 输出写前后定量对比、LaTeX 护栏审计与 Study 溯源清单。 |
 | **`sinum-referee`** | **SINUM 审稿专家与编委**：基于 **2024–2026 年 SINUM Vol. 62–64 的 15 篇实质修订多版本论文**由 AGY + Codex 联合提炼（[sinum-evidence-2024-2026.md](./skills/sinum-referee/references/sinum-evidence-2024-2026.md)），固化 7 条 SINUM 硬指标、高频拒稿/大修雷区、5 条数值分析审稿本能与非补偿性裁决规则，支持快速单审与 **AGY + Codex 双审稿人编委裁决模式**。 |
 
 #### 2. 其他顶刊审稿专家与通用引擎
@@ -59,7 +60,7 @@
 - **SINUM 领域权威文献定性学习 + 严格定量统计**：
   > “用 `sinum-study` 收集 SINUM 近五年关于【低正则时间分裂 / HHO / 反问题】的已录用论文，不仅学习写作和理论推导风格，还定量统计每篇的摘要字数、Introduction 字数、各章占比、每篇图数与 7 类图片占比，并与我的 `manuscript.tex` 做偏离度对比。”
 - **按 `sinum` 套件全流程准备投稿**：
-  > “按 `sinum` 套件推进我的 `manuscript.tex`：先用 `sinum-study` 建立同领域定量+定性基线，再对标润色正文与重绘 1:1 矢量图，最后跑 `sinum-referee` 双审稿人（AGY + Codex）预审。”
+  > “按 `sinum` 套件推进我的 `manuscript.tex`：先用 `sinum-study` 建立同领域定量+定性基线，再用 `sinum-write` 严格基于学到的 Dossier 与定量预算改写正文（联动 `math-publication-figures` 重绘矢量图），最后跑 `sinum-referee` 双审稿人（AGY + Codex）预审。”
 - **SINUM / Math. Comp. 投稿前双审稿人模拟评审**：
   > “用 `math-comp-referee`（或 `sinum-referee`）的双审稿人模式（AGY + Codex）审查我的 `manuscript.tex` 和 `figs/*.png`，输出编委裁决信、共识硬伤和逐条修改清单。”
 - **为其他顶刊提炼审稿专家**：
@@ -86,6 +87,8 @@ comp-math-writing/
     │   └── references/
     │       ├── sinum-quant-baseline-2024-2026.md
     │       └── sinum-baseline-2024-2026.json
+    ├── sinum-write/                       # 基于 Study 结果强约束的 SINUM 写作引擎
+    │   └── SKILL.md
     ├── sinum-referee/                     # SINUM 审稿专家（v1->vN 实证）
     │   ├── SKILL.md
     │   └── references/

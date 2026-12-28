@@ -13,8 +13,8 @@ description: >-
 
 # SINUM Accepted-Literature Study & Quantitative Profiler (`sinum-study`)
 
-Part of the **`sinum` Skill Suite** (`sinum` → `sinum-study` →
-`math-paper-style-benchmark` / `math-publication-figures` → `sinum-referee`).
+Part of the **`sinum` Skill Suite** (`sinum` → `sinum-study` → `sinum-write` [+
+`math-publication-figures`] → `sinum-referee`).
 
 Use this skill whenever the user wants to study **confirmed accepted/published
 SINUM papers** in a specific mathematical subfield—extracting **both**
@@ -150,8 +150,9 @@ AGY × Codex qualitative study into **`$BENCH/sinum-dossier.md`** containing:
    Narrative, Theory & Proofs, Experiment Design, Tables & Visual Figure Grammar,
    Venue Conventions & `rules/AGENTS.md` Guardrail Conflict Flags)
 3. **AGY × Codex Reconciliation** (Consensus, Complementary Catches, Open Trade-Offs)
-4. **Actionable Revision & Figure-Mix Blueprint** ready for
-   `math-paper-style-benchmark`, `math-publication-figures`, and `sinum-referee`.
+4. **Actionable Revision & Figure-Mix Blueprint** ready for direct consumption
+   by **`sinum-write`** (mandatory Study-to-Write Contract),
+   **`math-publication-figures`**, and **`sinum-referee`**.
 
 ---
 

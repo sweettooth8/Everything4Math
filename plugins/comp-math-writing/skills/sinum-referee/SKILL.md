@@ -29,7 +29,7 @@ paper-by-paper arXiv provenance (`[S1]`–`[S16]`), read
 
 **SINUM Suite Integration**: This skill is the peer-review leg of the **`sinum`
 Skill Suite** (`sinum` coordinator → `sinum-study` qualitative + quantitative
-literature profiler → `sinum-referee`). When a workspace already has a
+literature profiler → `sinum-write` study-grounded writer → `sinum-referee`). When a workspace already has a
 `sinum-dossier.md` or `QUANT_PROFILE.md` from `sinum-study`, optionally cross-
 check severe structural or figure-coverage gaps against that subfield baseline
 (e.g., missing stability/cost diagnostics common in the subfield) while keeping

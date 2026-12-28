@@ -5,10 +5,12 @@ description: >-
   Suite inside comp-math-writing. Orchestrates end-to-end SINUM manuscript
   preparation by routing across (1) sinum-study (subfield accepted-literature
   qualitative co-study + 4-layer quantitative profiling of abstracts, intros,
-  sections, figures, and figure-type shares), (2) math-paper-style-benchmark
-  and math-publication-figures (writing & 1:1 vector figure alignment), and
-  (3) sinum-referee (empirically distilled AGY + Codex dual-referee peer review)
-  (SINUM 期刊套件、SINUM 论文全流程对标、学习 SINUM 领域文献并量化分析、SINUM 写作绘图与模拟审稿).
+  sections, figures, and figure-type shares), (2) sinum-write (mandatory
+  study-grounded SINUM manuscript drafting/polishing backed by sinum-dossier.md
+  and QUANT_PROFILE.md) + math-publication-figures (1:1 vector figure alignment),
+  and (3) sinum-referee (empirically distilled AGY + Codex dual-referee peer
+  review) (SINUM 期刊套件、SINUM 论文全流程对标、学习 SINUM 领域文献并量化分析、
+  基于学习结果写 SINUM 论文、SINUM 写作绘图与模拟审稿).
 ---
 
 # SINUM Journal Skill Suite Coordinator
@@ -22,7 +24,7 @@ evidence:
 | Stage | Skill Activated | Core Deliverable |
 | :--- | :--- | :--- |
 | **1. Study & Quantify** | **`sinum-study`** | Verified subfield SINUM accepted corpus → 4-layer quantitative profile (`QUANT_PROFILE.md`, exact word/section/figure/subpanel budgets + visually verified 7-class figure-type shares + Subfield-vs.-SINUM-wide delta + target draft deviation audit) + AGY × Codex qualitative `sinum-dossier.md`. |
-| **2. Align Prose & Figures** | **`math-paper-style-benchmark`** + **`math-publication-figures`** | Rewrites abstract (venue-calibrated to SINUM IQR budget), polishes narrative/theory/experiment prose under `rules/AGENTS.md`, and builds 1:1 SIAM `\textwidth` (`5.1 in`) native LaTeX/PGF vector figures matching the subfield's visual grammar and figure-type mix. |
+| **2. Write & Plot (Study-Grounded)** | **`sinum-write`** + **`math-publication-figures`** | Enforces a hard **Study-Before-Write Gate**: builds a Study-to-Write Contract from `sinum-dossier.md` + `QUANT_PROFILE.md`, drafts/polishes the manuscript (proactively closing SINUM's 7 hard bars under `rules/AGENTS.md`), re-audits Before-vs.-After quantitative alignment, and builds 1:1 SIAM `\textwidth` (`5.1 in`) native LaTeX/PGF vector figures matching the subfield's visual grammar and figure-type mix. |
 | **3. Pre-Submission Review** | **`sinum-referee`** | Audits the manuscript (and rendered figure PNGs) against SINUM's 7 empirical hard acceptance bars, recurring `v1 → vN` landmines, and 5 numerical-analysis referee instincts via fast AGY review or AGY + Codex Dual-Referee Editorial Panel. |
 
 ---
@@ -39,13 +41,8 @@ unnecessary stages if the user asks for a single targeted step):
      `quant_metrics.json`, with AGY + Codex multimodal figure-type verification)
      and the **qualitative style dossier** (`sinum-dossier.md`).
 2. **User wants to draft, revise, or replot a manuscript for SINUM**:
-   - Check `<workspace>/.comp-math-benchmark/sinum*/sinum-dossier.md` (or
-     `style-dossier.md`).
-   - If absent, run **`sinum-study`** first (confirming the subfield shortlist
-     of 5–12 verified SINUM papers) so prose and figure decisions rest on
-     empirical SINUM subfield data rather than guesswork.
-   - Hand off `sinum-dossier.md` and `QUANT_PROFILE.md` to
-     **`math-paper-style-benchmark`** (prose, venue-calibrated abstract, LaTeX audit) and
+   - Activate **`sinum-write`** (which enforces the mandatory **Study-Before-Write Gate**: checks `<workspace>/.comp-math-benchmark/sinum*/sinum-dossier.md` and `QUANT_PROFILE.md`, triggers **`sinum-study`** first if missing, writes strictly from the learned Study-to-Write Contract, and runs Before-vs.-After quantitative + LaTeX audits).
+   - Hand off the figure-mix blueprint from `sinum-dossier.md` to
      **`math-publication-figures`** (visual style curation + 1:1 SIAM width
      vector plots + post-render audit).
    - Optionally finish with **`sinum-referee`** (Mode B Dual-Referee Panel) as

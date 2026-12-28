@@ -19,7 +19,7 @@ Use this 4-stage pipeline whenever the user asks to create or refresh a
 journal-specific referee skill (e.g., `sinum-referee`, `math-comp-referee`,
 `sisc-referee`, `inverse-problems-referee`), OR to emit a **full Journal Skill
 Suite** (Option A namespace group modeled on `sinum` + `sinum-study` +
-`sinum-referee`):
+`sinum-write` + `sinum-referee`):
 - **`<journal>-referee`**: Empirical `v1 → vN` revision-forensics referee panel
   (Stages 1--3 below).
 - **`<journal>-study`** *(Full Suite Mode)*: Verified accepted-literature
@@ -27,9 +27,14 @@ Suite** (Option A namespace group modeled on `sinum` + `sinum-study` +
   Tier-1 journal baseline (`prepare_corpus.py --journal <slug>` +
   `quant_profile_corpus.py` + multimodal visual verification of the 7-class
   figure taxonomy).
+- **`<journal>-write`** *(Full Suite Mode)*: Study-grounded manuscript writer
+  enforcing a mandatory Study-Before-Write Gate (`<journal>-dossier.md` +
+  `QUANT_PROFILE.md`), preventive anti-landmine drafting against
+  `<journal>-referee`'s hard bars, and Before-vs.-After quantitative + LaTeX
+  re-audits.
 - **`<journal>`** *(Full Suite Mode)*: Umbrella coordinator skill routing users
-  across `<journal>-study` → `math-paper-style-benchmark` /
-  `math-publication-figures` → `<journal>-referee`.
+  across `<journal>-study` → `<journal>-write` (+ `math-publication-figures`) →
+  `<journal>-referee`.
 
 ## Stage 1: Mine & Diff a Verified Multi-Version Journal Cohort
 

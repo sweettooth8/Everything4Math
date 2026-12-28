@@ -12,7 +12,7 @@ A curated collection of AI agent plugins and skills for computational and applie
 
 | Plugin | Version | Description | Docs |
 | :--- | :---: | :--- | :--- |
-| **`comp-math-writing`** | `1.4.0` | End-to-end top-journal writing, literature co-study, 4-layer quantitative profiling, peer-review, and vector figure suite for *SINUM*, *SISC*, *SIIMS*, *Inverse Problems*, *Math. Comp.*, *Numer. Math.*, and *JCP*. Bundles 6 global guardrails and 8 coordinated skills: the full **`sinum` suite** (`sinum`, `sinum-study` with 36-paper 2024–2026 baseline, `sinum-referee`), `math-comp-referee`, and shared engines (`math-literature-co-study`, `math-paper-style-benchmark`, `math-publication-figures`, `journal-referee-distiller`). | [中文](./plugins/comp-math-writing/README.md) / [EN](./plugins/comp-math-writing/README_en.md) |
+| **`comp-math-writing`** | `1.5.0` | End-to-end top-journal writing, literature co-study, 4-layer quantitative profiling, peer-review, and vector figure suite for *SINUM*, *SISC*, *SIIMS*, *Inverse Problems*, *Math. Comp.*, *Numer. Math.*, and *JCP*. Bundles 6 global guardrails and 9 coordinated skills: the full **`sinum` study-write-referee suite** (`sinum`, `sinum-study` with 36-paper 2024–2026 baseline, study-grounded `sinum-write`, `sinum-referee`), `math-comp-referee`, and shared engines (`math-literature-co-study`, `math-paper-style-benchmark`, `math-publication-figures`, `journal-referee-distiller`). | [中文](./plugins/comp-math-writing/README.md) / [EN](./plugins/comp-math-writing/README_en.md) |
 
 ### 2. Standalone Skills
 
@@ -64,6 +64,7 @@ Everything4Math/
 │           ├── journal-referee-distiller/
 │           ├── sinum/
 │           ├── sinum-study/
+│           ├── sinum-write/
 │           ├── sinum-referee/
 │           └── math-comp-referee/
 └── skills/

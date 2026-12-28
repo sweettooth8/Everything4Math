@@ -19,11 +19,12 @@ Always active while the plugin is enabled. Enforces six manuscript & review inva
 5. **Joint literature learning, quantitative profiling & style/figure workflows** — activate the target journal suite's study skill (`sinum` / `sinum-study`) or `math-literature-co-study` to run joint AGY + Codex learning plus 4-layer quantitative profiling into `sinum-dossier.md` / `style-dossier.md`, then apply `math-paper-style-benchmark` and `math-publication-figures`.
 6. **Empirically distilled journal suites & refereeing** — run target-journal suites (`sinum`, `sinum-study`, `sinum-referee`, `math-comp-referee`, or distill a new journal via `journal-referee-distiller`) for pre-submission audits and dual-referee AGY + Codex editorial panels.
 
-### Skills (8 Coordinated Skills)
+### Skills (9 Coordinated Skills)
 
-#### SINUM Journal Skill Suite (`sinum` / `sinum-study` / `sinum-referee`)
-- **`sinum`** (`skills/sinum/`): Umbrella coordinator routing end-to-end *SIAM Journal on Numerical Analysis* manuscript preparation across `sinum-study` → `math-paper-style-benchmark` & `math-publication-figures` → `sinum-referee`.
+#### SINUM Journal Skill Suite (`sinum` / `sinum-study` / `sinum-write` / `sinum-referee`)
+- **`sinum`** (`skills/sinum/`): Umbrella coordinator routing end-to-end *SIAM Journal on Numerical Analysis* manuscript preparation across `sinum-study` → `sinum-write` (+ `math-publication-figures`) → `sinum-referee`.
 - **`sinum-study`** (`skills/sinum-study/`): Learns and quantitatively profiles confirmed accepted/published SINUM papers in any target subfield. Bundles a pre-mined **36-paper 2024–2026 SINUM Vol. 62–64 Tier-1 quantitative baseline** (`references/sinum-quant-baseline-2024-2026.md` + `sinum-baseline-2024-2026.json`) and runs on-demand Tier-2 subfield studies producing 4-layer quantitative budgets (Mean/Median/IQR for Abstract/Intro/section words, theorem density, figure/subpanel counts, visually verified 7-class figure-type shares & 3-class table shares, Subfield-vs-SINUM deltas, and user draft deviation audits) plus a reconciled AGY × Codex `sinum-dossier.md`.
+- **`sinum-write`** (`skills/sinum-write/`): Study-grounded SINUM manuscript writer enforcing a mandatory **Study-Before-Write Gate** (requires `sinum-dossier.md` + `QUANT_PROFILE.md` before drafting/rewriting), building an explicit Study-to-Write Contract, proactively closing `sinum-referee`'s 7 hard bars while drafting, and running Before-vs.-After quantitative re-audits plus LaTeX guardrail verification and a Study-to-Write traceability report.
 - **`sinum-referee`** (`skills/sinum-referee/`): Empirically distilled **SINUM** referee & Associate Editor expert grounded in 15 substantive 2024–2026 (`Vol. 62–64`) `v1 → vN` arXiv revisions jointly analyzed by AGY + Codex (7 empirical hard bars, recurring landmines, 5 referee instincts, single-referee & dual-referee AGY + Codex modes).
 
 #### Additional Journal Referees & Shared Core Engines
@@ -63,6 +64,8 @@ comp-math-writing/
     │   └── references/
     │       ├── sinum-quant-baseline-2024-2026.md
     │       └── sinum-baseline-2024-2026.json
+    ├── sinum-write/
+    │   └── SKILL.md
     ├── sinum-referee/
     │   ├── SKILL.md
     │   └── references/

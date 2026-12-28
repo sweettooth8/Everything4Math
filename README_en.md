@@ -62,7 +62,8 @@ Everything4Math/
 │           ├── math-paper-style-benchmark/
 │           ├── math-publication-figures/
 │           ├── journal-referee-distiller/
-│           └── sinum-referee/
+│           ├── sinum-referee/
+│           └── math-comp-referee/
 └── skills/
     └── nsfc-math-proposal/                # 2026 NSFC A01 math grant proposal skill
 ```

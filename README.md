@@ -63,7 +63,8 @@ Everything4Math/
 │           ├── math-paper-style-benchmark/
 │           ├── math-publication-figures/
 │           ├── journal-referee-distiller/
-│           └── sinum-referee/
+│           ├── sinum-referee/
+│           └── math-comp-referee/
 └── skills/
     └── nsfc-math-proposal/                # 2026 版国自然数理学部 A01 申报书写作 Skill
 ```

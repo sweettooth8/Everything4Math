@@ -4,9 +4,9 @@ description: >-
   Benchmark and polish computational and applied mathematics manuscripts against
   authoritative top-journal literature (Inverse Problems, SINUM, SISC, SIIMS).
   Use when drafting, structuring, revising, or auditing an academic or
-  computational-math paper's abstract (following the 6-move abstract framework),
-  narrative arc, theorem-proof cadence, numerical experiment prose, captions,
-  tables, or journal conventions (计算数学论文写作、摘要润色与改写、对标权威文献风格).
+  computational-math paper's abstract, narrative arc, theorem-proof cadence,
+  numerical experiment prose, captions, tables, or journal conventions
+  (计算数学论文写作、摘要润色与改写、对标权威文献风格).
 ---
 
 # Authoritative-Literature Style Benchmarking for Math Papers
@@ -20,14 +20,18 @@ the target journal and subfield.
 Before drafting major sections or doing a holistic revision pass:
 
 1. Check if the workspace already contains a persisted Style Dossier at
-   `<workspace>/.comp-math-benchmark/<venue-slug>/style-dossier.md`. If so,
-   load it and use its consensus rules and section-by-section blueprint.
-2. Otherwise, activate **`math-literature-co-study`** to curate 3--7 recent,
-   authoritative reference papers from the target journal (e.g., *Inverse
-   Problems*, *SINUM*, *SISC*, *SIIMS*, *JCP*) or exact subfield, prepare the
-   `.tex`/PDF/figure corpus via `prepare_corpus.py`, run **AGY + Codex**
-   independently (`run_codex_study.py --mode study`), and reconcile their
-   findings into `style-dossier.md` across five dimensions:
+   `<workspace>/.comp-math-benchmark/<venue-slug>/style-dossier.md` (or a
+   journal-specific suite dossier such as `sinum-dossier.md` and
+   `QUANT_PROFILE.md` produced by `sinum-study` / `math-literature-co-study`).
+   If so, load both its qualitative consensus rules AND its quantitative target
+   bands (IQR P25–P75 for Abstract words, Introduction word/share budget,
+   section proportions, and caption length), treating IQR bands as diagnostic
+   targets rather than rigid quotas.
+2. Otherwise, activate the target journal's study skill (e.g., **`sinum-study`**
+   for *SINUM*) or **`math-literature-co-study`** to curate authoritative
+   reference papers, compute quantitative telemetry via `quant_profile_corpus.py`,
+   run **AGY + Codex** independently (`run_codex_study.py --mode study`), and
+   reconcile their findings into `style-dossier.md` across five dimensions:
    - **Narrative & introduction cadence**: How motivation, prior work, main
      contributions, and paper organization are paced without hype or excessive
      bullet lists.
@@ -56,12 +60,9 @@ large edits so the user can confirm venue-specific preferences.
 
 Align the draft across all sections rather than patching isolated sentences:
 
-- **Abstract (6-move narrative arc)**: Read
-  [references/abstract-framework.md](./references/abstract-framework.md) and
-  structure/polish the abstract along the user's six-move arc (Problem
-  Background → Classical Methods → Recent Advances → Limitations of Recent
-  Methods → Proposed Method → Theory & Numerical Validation), verifying the
-  35--40% setup vs. 60--65% contribution balance and gap-to-method alignment.
+- **Abstract**: Calibrate abstract length, narrative progression, symbol/number
+  restraint, and claim precision directly against the target journal's
+  `style-dossier.md` rather than forcing a rigid boilerplate template.
 - **Section openings**: Replace software/implementation announcements with crisp
   mathematical algorithm descriptions (basis, quadrature, time integrator class,
   nonlinear solver, stopping tolerance).

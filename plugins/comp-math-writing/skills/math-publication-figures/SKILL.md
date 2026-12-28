@@ -25,17 +25,23 @@ explicitly asked to reuse a known recipe):
    - **Bar / discrete comparison plots** (ranks, subspace dimensions, ablations)
    - **2D/3D field, PDE, or manifold/surface plots** (curvature, error maps,
      deformed meshes, sensor layouts)
-2. Check whether a joint AGY + Codex `style-dossier.md` (from
+2. Check whether a joint AGY + Codex dossier (`style-dossier.md` or
+   `sinum-dossier.md` + `QUANT_PROFILE.md` from `sinum-study` /
    `math-literature-co-study`) and its rendered authoritative paper figure PNGs
-   (`corpus/papers/*/figures/page_*.png`) exist for this project; if not and
-   the user wants figures calibrated to a specific target journal or subfield,
-   run `math-literature-co-study` first so both AGY and Codex visually extract
-   authentic venue plotting conventions. Combine those extracted exemplars with
-   **2--3 distinct top-journal visual options per category** drawn from
-   high-citation *SINUM*, *SISC*, *Inverse Problems*, or computational geometry
-   venues (e.g., *pgfplots* native LaTeX style, dashed target-frame bar charts,
-   *Ghattas/Stadler* diverging colormaps, *Keenan Crane* matte ceramic surfaces
-   with crisp vector isolines).
+   (`corpus/papers/*/figures/page_*.png`) exist for this project; if so,
+   calibrate figure count, multi-panel grouping (`subpanels/figure`), and the
+   7-class figure-type mix (`convergence`, `field_mesh`, `time_evolution`,
+   `spectral_conditioning`, `cost_efficiency`, `statistical_ablation`,
+   `schematic_diagram`) to the subfield's empirical benchmark (respecting pure-
+   theory exceptions). If no dossier exists and the user wants figures
+   calibrated to a specific target journal or subfield, run the journal's
+   `<journal>-study` skill (or `math-literature-co-study`) first so both AGY
+   and Codex visually extract authentic venue plotting conventions. Combine
+   those extracted exemplars with **2--3 distinct top-journal visual options
+   per category** drawn from high-citation *SINUM*, *SISC*, *Inverse Problems*,
+   or computational geometry venues (e.g., *pgfplots* native LaTeX style,
+   dashed target-frame bar charts, *Ghattas/Stadler* diverging colormaps,
+   *Keenan Crane* matte ceramic surfaces with crisp vector isolines).
 3. Present the curated options concisely and let the user choose or combine
    styles (e.g., `L2+L3`, `B1+B2`, `S1+S3`) **before** writing the full figure
    generation suite.

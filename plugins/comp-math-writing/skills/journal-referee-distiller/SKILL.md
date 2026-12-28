@@ -16,8 +16,20 @@ submission → `vN` after peer review and acceptance) encode the hidden referee
 demands directly in their LaTeX revision diffs.
 
 Use this 4-stage pipeline whenever the user asks to create or refresh a
-journal-specific referee skill (e.g., `sinum-referee`, `sisc-referee`,
-`inverse-problems-referee`, `mcomp-referee`).
+journal-specific referee skill (e.g., `sinum-referee`, `math-comp-referee`,
+`sisc-referee`, `inverse-problems-referee`), OR to emit a **full Journal Skill
+Suite** (Option A namespace group modeled on `sinum` + `sinum-study` +
+`sinum-referee`):
+- **`<journal>-referee`**: Empirical `v1 → vN` revision-forensics referee panel
+  (Stages 1--3 below).
+- **`<journal>-study`** *(Full Suite Mode)*: Verified accepted-literature
+  qualitative + 4-layer quantitative profiler backed by a pre-mined 30–50 paper
+  Tier-1 journal baseline (`prepare_corpus.py --journal <slug>` +
+  `quant_profile_corpus.py` + multimodal visual verification of the 7-class
+  figure taxonomy).
+- **`<journal>`** *(Full Suite Mode)*: Umbrella coordinator skill routing users
+  across `<journal>-study` → `math-paper-style-benchmark` /
+  `math-publication-figures` → `<journal>-referee`.
 
 ## Stage 1: Mine & Diff a Verified Multi-Version Journal Cohort
 

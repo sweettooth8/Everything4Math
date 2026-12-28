@@ -9,9 +9,9 @@ agents evaluate the exact same dimensions with concrete, paper-cited evidence
 ## 1. Five Core Learning Dimensions
 
 ### Dimension 1: Structure & Narrative Style (行文结构与叙事风格)
-- **Abstract architecture**: Compare against the 6-move framework (Background →
-  Classical → Recent → Gap → Proposed → Theory & Numerics), sentence count,
-  word budget, and notation restraint.
+- **Abstract architecture**: Sentence count, word budget, narrative progression,
+  use (or avoidance) of numbers, mathematical symbols, and citations, and how
+  main results are summarized concisely.
 - **Introduction cadence**: How domain urgency is grounded without hype; how
   prior literature is grouped conceptually (not laundry-listed); how the exact
   gap pivots to contributions; whether contributions are prose or a tight 2--4
@@ -117,9 +117,14 @@ exact structure:
   - `[P1]` <Author(s) (Year)>, *<Title>*, <Venue / arXiv ID> (`.tex` + PDF / PDF only)
   - `[P2]` ...
 
-## 1. Corpus Quantitative Profile
-| ID | Source | Pages | Sections | Theorems/Lemmas | Theorem `[...]` Titles? | Median / Max Caption (chars) | Key Figure Types |
-| :--- | :--- | ---: | ---: | ---: | :--- | :--- | :--- |
+## 1. Corpus Quantitative Profile & Budget Benchmarks (from `QUANT_PROFILE.md`)
+- **Macro & Section Word Budgets (Mean / Median / IQR P25–P75)**: Total prose words, Abstract words & sentences, Introduction words & % share, Preliminaries/Method/Theory/Numerics/Conclusion/Appendix shares, Main Theorem in Intro rate.
+- **Mathematical Apparatus**: Theorem/Lemma/Proposition/Corollary/Remark/Algorithm counts & density, Theory-to-Numerics word ratio, Pure-theory (0-figure) share.
+- **Visual Assets & Figure-Type Mix (7 Classes, Visually Verified)**: Figures/paper, subpanels/figure, caption length (words & print lines), Figure-level % and Subpanel-level % across `convergence`, `field_mesh`, `time_evolution`, `spectral_conditioning`, `cost_efficiency`, `statistical_ablation`, `schematic_diagram`, plus 3-class table mix (`convergence_eoc`, `performance_cost`, `comparison_summary`).
+- **Target Manuscript Deviation Audit (if revising a draft)**: `BELOW_IQR` / `IN_IQR` / `ABOVE_IQR` diagnostics with anti-dogmatism guardrail.
+
+| ID | Source | Pages | Body Words | Abstract (w) | Intro (w / %) | Theorems | Figs (Subpanels) | Tabs | Key Figure Types |
+| :--- | :--- | ---: | ---: | ---: | :---: | ---: | :---: | ---: | :--- |
 
 ## 2. Learned Conventions Across Five Dimensions
 ### 2.1 Structure & Narrative Style

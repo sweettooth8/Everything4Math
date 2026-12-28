@@ -227,15 +227,16 @@ def parse_feed(xml_bytes: bytes) -> list[dict[str, Any]]:
 
 
 def extract_pub_year(entry: dict[str, Any]) -> int | None:
-    jr = entry.get("journal_ref") or ""
-    # Prefer 4-digit year inside journal_ref (e.g. (2025) or 2024)
-    yrs = [int(y) for y in re.findall(r"\b(20\d{2})\b", jr)]
-    if yrs:
-        return max(yrs)
-    co = entry.get("comment") or ""
-    yrs_co = [int(y) for y in re.findall(r"\b(20\d{2})\b", co)]
-    if yrs_co:
-        return max(yrs_co)
+    for field in (entry.get("journal_ref") or "", entry.get("comment") or ""):
+        if not field:
+            continue
+        paren_yrs = [int(y) for y in re.findall(r"\(\s*(20[1-3]\d)\s*\)", field)]
+        if paren_yrs:
+            return max(paren_yrs)
+        cleaned = re.sub(r"(?:pp?\.?\s*|:\s*)?\b\d{3,4}\s*[-–—]{1,2}\s*\d{3,4}\b", " ", field)
+        yrs = [int(y) for y in re.findall(r"\b(20[1-3]\d)\b", cleaned)]
+        if yrs:
+            return max(yrs)
     upd = entry.get("updated") or ""
     if len(upd) >= 4 and upd[:4].isdigit():
         return int(upd[:4])

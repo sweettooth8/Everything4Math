@@ -37,7 +37,7 @@ Editor, Codex = Referee #2).
 
 ## 4. Minor Comments & Manuscript Hygiene Audit
 1. **[Location]** — ...
-- **Guardrail Check (`rules/AGENTS.md`)**: Software names (`PASS/FAIL`), `[...]` theorem titles (`PASS/FAIL`), 1–2 line captions (`PASS/FAIL`), portal boilerplate (`PASS/FAIL`), 6-move abstract (`PASS/FAIL`).
+- **Guardrail Check (`rules/AGENTS.md`)**: Software names (`PASS/FAIL`), `[...]` theorem titles (`PASS/FAIL`), 1–2 line captions (`PASS/FAIL`), portal boilerplate (`PASS/FAIL`).
 
 ## 5. Direct Questions for the Authors
 1. ...

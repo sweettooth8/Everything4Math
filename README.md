@@ -12,7 +12,7 @@
 
 | 插件 | 版本 | 说明 | 文档 |
 | :--- | :---: | :--- | :--- |
-| **`comp-math-writing`** | `1.3.0` | 计算数学顶刊写作、联合文献学习、审稿与绘图完整插件（适用于 *SINUM*、*SISC*、*SIIMS*、*Inverse Problems*、*Math. Comp.*、*Numer. Math.*、*JCP*）。包含 7 条全局写作与审稿护栏规则及 6 个联动 Skills：`math-literature-co-study`、`math-paper-style-benchmark`、`math-publication-figures`、`journal-referee-distiller`、`sinum-referee`、`math-comp-referee`。 | [中文](./plugins/comp-math-writing/README.md) / [EN](./plugins/comp-math-writing/README_en.md) |
+| **`comp-math-writing`** | `1.4.0` | 计算数学顶刊写作、协同文献学习、四维定量画像、审稿与绘图完整插件（适用于 *SINUM*、*SISC*、*SIIMS*、*Inverse Problems*、*Math. Comp.*、*Numer. Math.*、*JCP*）。包含 6 条全局护栏及 8 个联动 Skills：完整 **`sinum` 套件**（`sinum`、`sinum-study` 内置 36 篇 SINUM 2024–2026 定量基线、`sinum-referee`）、`math-comp-referee` 及通用引擎（`math-literature-co-study`、`math-paper-style-benchmark`、`math-publication-figures`、`journal-referee-distiller`）。 | [中文](./plugins/comp-math-writing/README.md) / [EN](./plugins/comp-math-writing/README_en.md) |
 
 ### 2. Standalone Skills（独立技能）
 
@@ -63,6 +63,8 @@ Everything4Math/
 │           ├── math-paper-style-benchmark/
 │           ├── math-publication-figures/
 │           ├── journal-referee-distiller/
+│           ├── sinum/
+│           ├── sinum-study/
 │           ├── sinum-referee/
 │           └── math-comp-referee/
 └── skills/

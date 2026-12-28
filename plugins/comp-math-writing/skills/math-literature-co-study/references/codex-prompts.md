@@ -43,7 +43,7 @@ Codex acts as a rigorous anonymous referee for the target journal, checking the
 revised manuscript (and optional rendered figure PNGs) against the persisted
 `style-dossier.md` and `rules/AGENTS.md`:
 
-- Verify alignment across all five dimensions: narrative arc & 6-move abstract,
+- Verify alignment across all five dimensions: narrative arc & venue-calibrated abstract,
   theorem/proof rigor and unlabelled headers, numerical experiment completeness
   and theory linkage, table/caption conciseness, and visual figure quality.
 - Report concrete findings grouped into:

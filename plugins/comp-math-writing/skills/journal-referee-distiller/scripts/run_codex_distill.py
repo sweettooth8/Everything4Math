@@ -106,7 +106,7 @@ def build_referee_prompt(
 1. Perform a thorough, honest, mathematically rigorous peer review strictly calibrated to **{journal}**'s empirical hard bars and landmines above. Do NOT flatter the author or gloss over proof gaps, hidden constant dependencies, weak numerical verification, or overclaims.
 2. Cite exact locations in the manuscript (`Section X.Y`, `Theorem X.Y`, `Lemma X.Y`, `Eq. (X)`, `Line N`, `Figure X`, `Table X`) for every single critique.
 3. For every major or minor issue, propose a **concrete mathematical, algorithmic, experimental, or structural remedy** (not vague complaints).
-4. Also audit manuscript hygiene against `comp-math-writing` guardrails (no software/solver product names in prose, no AI-style `[...]` theorem subtitles, 1--2 line captions, no submission-portal boilerplate, 6-move abstract discipline).
+4. Also audit manuscript hygiene against `comp-math-writing` guardrails (no software/solver product names in prose, no AI-style `[...]` theorem subtitles, 1--2 line captions, no submission-portal boilerplate).
 
 ## Required Referee #2 Report Format (~1,800--3,200 words)
 1. **Recommendation**: One of `Accept`, `Minor Revision`, `Major Revision`, `Reject` + 1-paragraph executive rationale.

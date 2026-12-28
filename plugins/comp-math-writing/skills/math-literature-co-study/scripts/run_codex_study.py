@@ -80,9 +80,24 @@ def build_study_prompt(
 ) -> str:
     index_path = corpus_dir / "CORPUS_INDEX.md"
     index_text = (
-        index_path.read_text(encoding="utf-8", errors="replace")[:16000]
+        index_path.read_text(encoding="utf-8", errors="replace")[:14000]
         if index_path.exists()
         else "(CORPUS_INDEX.md not found; inspect manifest.json and papers/ directly.)"
+    )
+
+    quant_path = corpus_dir / "QUANT_PROFILE.md"
+    quant_block = ""
+    if quant_path.exists():
+        quant_text = quant_path.read_text(encoding="utf-8", errors="replace")[:10000]
+        quant_block = f"""
+## Deterministic Quantitative Profile (`QUANT_PROFILE.md`)
+{quant_text}
+"""
+    has_fig_inv = (corpus_dir / "fig_inventory.json").exists()
+    fig_tax_instruction = (
+        "3. **Visual Figure & Table Taxonomy Classification**: Inspect `fig_inventory.json` and every attached figure/table PNG. For every visually inspected figure, classify its primary type and subpanel types into the 7 canonical classes (`convergence`, `field_mesh`, `time_evolution`, `spectral_conditioning`, `cost_efficiency`, `statistical_ablation`, `schematic_diagram`, `other`) and every table into the 3 classes (`convergence_eoc`, `performance_cost`, `comparison_summary`, `other`). Include a compact **Visual Taxonomy Verification Table** (with `paper_id`, `fig_index`, `primary_class`, `subpanel_classes`, `has_slope_triangle`, `visual_notes`) and flag any heuristic misclassifications in `QUANT_PROFILE.md`.\n"
+        if has_fig_inv or images
+        else ""
     )
 
     img_block = (
@@ -109,31 +124,30 @@ Produce a deeply specific, evidence-backed Markdown report. Every non-trivial cl
 
 ## Corpus Overview
 {index_text}
-
+{quant_block}
 ## Attached Rendered Figure / Table Pages (inspect visually!)
 {img_block}
 {manuscript_block}{focus_block}
 ## Inspection Protocol
 1. Read `manifest.json` and each paper's `tex_excerpt.md` (when present) and key sections of `text.txt` (Abstract, Introduction, Theory/Proofs, Numerical Experiments, Tables/Captions, Conclusion).
 2. Visually inspect every attached figure/table page PNG to extract concrete plotting and table aesthetics (panel geometry, font match, 4-sided spines vs. open axes, tick direction, color palette & colormaps, line/marker encoding, slope triangles, legends, 2D/3D shading, contour style, colorbar placement, table rules, significant digits).
-3. Respect our mandatory manuscript guardrails when translating observations into recommendations:
+{fig_tax_instruction}4. Respect our mandatory manuscript guardrails when translating observations into recommendations:
    - Never recommend putting software/solver product names (`MATLAB`, `Python`, `SciPy`, `ode15s`, etc.) in manuscript prose.
    - Never recommend explanatory `[...]` subtitles on theorem-like environments (only classical names or citations).
    - Keep figure/table captions to 1--2 lines (subject + panel mapping only).
    - Never add submission-portal boilerplate sections (`Data availability`, `Competing interests`, etc.).
-   - Align abstracts with the 6-move framework (Background → Classical → Recent → Gap → Proposed → Theory & Numerics; ~35--40% setup, ~60--65% contribution/evidence).
    - If any reference arXiv preprint violates these guardrails, explicitly flag it under **Guardrail Conflict Flags** rather than imitating it.
 
 ## Required Markdown Output Structure
 Write a clean, high-density Markdown report (~2,500--4,500 words; use compact tables and bullets without repeating material across sections) with these exact sections:
 
-1. **Executive Profile of the Target Venue / Subfield** (3--5 bullets synthesizing the defining craft signature of this corpus)
-2. **Dimension 1: Structure & Narrative Style** (abstract pacing vs. 6-move arc, introduction architecture, section blueprint, transition craft, scholarly restraint)
+1. **Executive Profile & Quantitative Interpretation of the Target Venue / Subfield** (3--5 bullets synthesizing the defining qualitative craft AND quantitative structure/figure-mix signature of this corpus)
+2. **Dimension 1: Structure & Narrative Style** (abstract length/pacing/6-move balance/symbol-number restraint, introduction word budget & architecture, section blueprint, transition craft, scholarly restraint)
 3. **Dimension 2: Mathematical Theory & Derivation** (assumption placement & numbering, Lemma→Proposition→Theorem→Corollary→Remark choreography, inline vs. appendix proofs, constant tracking, proof modularity, notation standards)
 4. **Dimension 3: Numerical Experiment Design & Organization** (mathematical discretization/algorithm reporting, verification → canonical → stress/edge → ablation/baseline ladder, explicit theory-to-experiment links, error/cost metrics)
-5. **Dimension 4: Result Presentation, Tables & Plotting Style** (table layout & numerical formatting, caption vs. body text division, exact visual figure grammar from the attached PNGs & `.tex` markup, concrete palette/layout/annotation rules)
+5. **Dimension 4: Result Presentation, Tables, Plotting Style & Visual Taxonomy Verification** (table layout & numerical formatting, caption vs. body text division, exact visual figure grammar from attached PNGs & `.tex` markup, plus the **Visual Taxonomy Verification Table** auditing figure/subpanel classes)
 6. **Dimension 5: Venue Conventions & Guardrail Conflict Flags** (LaTeX class/macro patterns, citation positioning, and any reference-paper habits we must NOT copy)
-{("7. **Gap Analysis & Actionable Revision Plan for Target Manuscript** (section-by-section and figure-by-figure deltas between the user's draft and the learned benchmark)" if manuscript is not None else "")}
+{("7. **Gap Analysis & Quantitative/Qualitative Revision Plan for Target Manuscript** (section-by-section, budget-deviation, and figure-mix deltas between the user's draft and the learned benchmark)" if manuscript is not None else "")}
 {"8" if manuscript is not None else "7"}. **Top 5 Subtle Craft Insights** (non-obvious details that separate top-journal papers from average drafts)
 """
 
@@ -170,7 +184,7 @@ Audit the revised manuscript (and any attached figure images) strictly against B
 2. Zero AI-style explanatory `[...]` subtitles on theorem/lemma/proposition/corollary/assumption environments (classical names or citations only).
 3. Every figure and table caption is 1--2 lines (<= ~180 chars) stating only subject and subpanel mapping.
 4. Zero submission-portal boilerplate sections (`Data availability`, `Competing interests`, `Conflict of interest`, `Ethical approval`, `CRediT`).
-5. Abstract follows the 6-move arc (~35--40% setup, ~60--65% contribution + theory/numerics) without hype.
+5. Abstract matches the target venue's length, clarity, notation/number restraint, and scholarly tone documented in the Style Dossier without hype.
 6. Every theoretical claim is rigorously supported and explicitly linked to numerical benchmarks; every attached figure meets top-journal typography, spacing, legibility, and visual hierarchy standards.
 
 ## Required Markdown Output Structure

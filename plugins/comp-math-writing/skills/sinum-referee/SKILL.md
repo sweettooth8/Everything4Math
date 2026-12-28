@@ -27,6 +27,14 @@ modified theorem-like statements; +15 figures; +116 citations). For full
 paper-by-paper arXiv provenance (`[S1]`–`[S16]`), read
 [references/sinum-evidence-2024-2026.md](./references/sinum-evidence-2024-2026.md).
 
+**SINUM Suite Integration**: This skill is the peer-review leg of the **`sinum`
+Skill Suite** (`sinum` coordinator → `sinum-study` qualitative + quantitative
+literature profiler → `sinum-referee`). When a workspace already has a
+`sinum-dossier.md` or `QUANT_PROFILE.md` from `sinum-study`, optionally cross-
+check severe structural or figure-coverage gaps against that subfield baseline
+(e.g., missing stability/cost diagnostics common in the subfield) while keeping
+mathematical validity strictly non-compensatory.
+
 ---
 
 ## 1. The 7 Empirical SINUM Hard Acceptance Bars (硬指标)

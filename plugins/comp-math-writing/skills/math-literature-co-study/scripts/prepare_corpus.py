@@ -30,11 +30,92 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any
 
-USER_AGENT = "comp-math-writing-co-study/1.1 (mailto:research@local)"
+USER_AGENT = "comp-math-writing-co-study/1.2 (mailto:research@local)"
 ATOM_NS = {
     "atom": "http://www.w3.org/2005/Atom",
     "arxiv": "http://arxiv.org/schemas/atom",
 }
+
+JOURNAL_PRESETS: dict[str, dict[str, Any]] = {
+    "sinum": {
+        "display": "SIAM Journal on Numerical Analysis (SINUM)",
+        "queries": [
+            'jr:"SIAM J. Numer. Anal."',
+            'jr:"SIAM Journal on Numerical Analysis"',
+            'jr:"SIAM Journal of Numerical Analysis"',
+            'cat:math.NA AND co:"SINUM"',
+            'cat:math.NA AND co:"SIAM J. Numer. Anal."',
+            'cat:math.NA AND co:"SIAM Journal on Numerical Analysis"',
+        ],
+        "match_regex": r"(?:SIAM\s+J(?:ournal)?\.?\s+(?:(?:on|of)\s+)?Numer(?:ical)?\.?\s+Anal(?:ysis)?\.?|\bSINUM\b)",
+    },
+    "sisc": {
+        "display": "SIAM Journal on Scientific Computing (SISC)",
+        "queries": [
+            'jr:"SIAM J. Sci. Comput."',
+            'jr:"SIAM Journal on Scientific Computing"',
+            'cat:math.NA AND co:"SISC"',
+            'cat:math.NA AND co:"SIAM J. Sci. Comput."',
+        ],
+        "match_regex": r"(?:SIAM\s+J(?:ournal)?\.?\s+(?:(?:on|of)\s+)?Sci(?:entific)?\.?\s+Comput(?:ing)?\.?|\bSISC\b)",
+    },
+    "siims": {
+        "display": "SIAM Journal on Imaging Sciences (SIIMS)",
+        "queries": [
+            'jr:"SIAM J. Imaging Sci."',
+            'jr:"SIAM Journal on Imaging Sciences"',
+            'co:"SIAM J. Imaging Sci."',
+            'co:"SIIMS"',
+        ],
+        "match_regex": r"(?:SIAM\s+J(?:ournal)?\.?\s+(?:(?:on|of)\s+)?Imaging\s+Sci(?:ences)?\.?|\bSIIMS\b)",
+    },
+    "ip": {
+        "display": "Inverse Problems (IOP)",
+        "queries": [
+            'jr:"Inverse Problems"',
+            'cat:math.NA AND co:"Inverse Problems"',
+            'cat:math.AP AND co:"Inverse Problems"',
+        ],
+        "match_regex": r"\bInverse\s+Problems\b",
+    },
+    "mcomp": {
+        "display": "Mathematics of Computation (Math. Comp.)",
+        "queries": [
+            'cat:math.NA AND jr:"Math. Comp."',
+            'cat:math.NA AND jr:"Mathematics of Computation"',
+            'cat:math.NA AND co:"Math. Comp."',
+            'cat:math.NA AND co:"Mathematics of Computation"',
+        ],
+        "match_regex": r"(?<!Appl\.\s)(?<!Appl\s)(?<!Applied\s)\b(?:Mathematics\s+of\s+Computation|Math\.?\s+Comp\.?(?!ut))\b",
+    },
+    "nm": {
+        "display": "Numerische Mathematik",
+        "queries": [
+            'jr:"Numer. Math."',
+            'jr:"Numerische Mathematik"',
+            'cat:math.NA AND co:"Numerische Mathematik"',
+        ],
+        "match_regex": r"(?:Numer(?:ische)?\.?\s+Math(?:ematik)?\.?)",
+    },
+    "jcp": {
+        "display": "Journal of Computational Physics (JCP)",
+        "queries": [
+            'jr:"J. Comput. Phys."',
+            'jr:"Journal of Computational Physics"',
+            'cat:math.NA AND co:"Journal of Computational Physics"',
+        ],
+        "match_regex": r"(?:J(?:ournal)?\.?\s+(?:of\s+)?Comput(?:ational)?\.?\s+Phys(?:ics)?\.?)",
+    },
+}
+
+REJECT_STATUS_RE = re.compile(
+    r"\b(submitted\s+to|under\s+review|in\s+review|under\s+revision|in\s+revision|preprint\s+submitted|manuscript\s+submitted)\b",
+    re.I,
+)
+ACCEPT_STATUS_RE = re.compile(
+    r"\b(accepted|to\s+appear|published|forthcoming|in\s+press|appeared\s+in|final\s+version|author'?s\s+accepted)\b",
+    re.I,
+)
 
 
 def strip_tex_comments(raw: str) -> str:
@@ -94,6 +175,7 @@ def parse_arxiv_feed(xml_bytes: bytes) -> list[dict[str, Any]]:
         published = (entry.findtext("atom:published", "", ATOM_NS) or "").strip()
         updated = (entry.findtext("atom:updated", "", ATOM_NS) or "").strip()
         journal_ref = " ".join((entry.findtext("arxiv:journal_ref", "", ATOM_NS) or "").split())
+        comment = " ".join((entry.findtext("arxiv:comment", "", ATOM_NS) or "").split())
         doi = (entry.findtext("arxiv:doi", "", ATOM_NS) or "").strip()
         authors = [
             " ".join((a.findtext("atom:name", "", ATOM_NS) or "").split())
@@ -111,6 +193,7 @@ def parse_arxiv_feed(xml_bytes: bytes) -> list[dict[str, Any]]:
                     "published": published[:10],
                     "updated": updated[:10],
                     "journal_ref": journal_ref,
+                    "comment": comment,
                     "doi": doi,
                     "primary_category": primary_cat,
                     "categories": cats,
@@ -120,19 +203,126 @@ def parse_arxiv_feed(xml_bytes: bytes) -> list[dict[str, Any]]:
     return entries
 
 
-def search_arxiv(query: str, max_results: int) -> list[dict[str, Any]]:
+def search_arxiv(query: str, max_results: int, sort_by: str = "relevance") -> list[dict[str, Any]]:
     params = urllib.parse.urlencode(
         {
             "search_query": query,
             "start": 0,
             "max_results": max_results,
-            "sortBy": "relevance",
+            "sortBy": sort_by,
             "sortOrder": "descending",
         }
     )
     url = f"https://export.arxiv.org/api/query?{params}"
-    xml_bytes, _ = http_get(url, timeout=30)
+    xml_bytes, _ = http_get(url, timeout=35)
     return parse_arxiv_feed(xml_bytes)
+
+
+def parse_year_window(spec: str) -> tuple[int, int]:
+    m = re.match(r"^\s*(\d{4})\s*[-–:]\s*(\d{4})\s*$", spec)
+    if m:
+        return int(m.group(1)), int(m.group(2))
+    y = int(spec.strip())
+    return y, y
+
+
+def infer_pub_year(entry: dict[str, Any]) -> int | None:
+    for field in (entry.get("journal_ref", ""), entry.get("comment", "")):
+        if not field:
+            continue
+        # 1. Prefer explicit parenthesized publication years like "(2025)" or "(2017)"
+        paren_years = [int(y) for y in re.findall(r"\(\s*(20[1-3]\d)\s*\)", field)]
+        if paren_years:
+            return max(paren_years)
+        # 2. Otherwise strip page ranges like "2025-2049" or "pp. 2024--2050" or ":2025-2049"
+        cleaned = re.sub(r"(?:pp?\.?\s*|:\s*)?\b\d{3,4}\s*[-–—]{1,2}\s*\d{3,4}\b", " ", field)
+        years = [int(y) for y in re.findall(r"\b(20[1-3]\d)\b", cleaned)]
+        if years:
+            return max(years)
+    for field in (entry.get("updated", ""), entry.get("published", "")):
+        if len(field) >= 4 and field[:4].isdigit():
+            return int(field[:4])
+    return None
+
+
+def is_confirmed_journal_paper(entry: dict[str, Any], match_re: re.Pattern[str]) -> bool:
+    jr = entry.get("journal_ref", "")
+    co = entry.get("comment", "")
+    if jr and match_re.search(jr) and not REJECT_STATUS_RE.search(jr):
+        return True
+    if co and match_re.search(co) and ACCEPT_STATUS_RE.search(co) and not REJECT_STATUS_RE.search(co):
+        return True
+    return False
+
+
+def discover_verified_journal_papers(
+    journal_key: str,
+    years_spec: str,
+    topic: str,
+    max_results: int,
+    stratify_years: bool = True,
+) -> list[dict[str, Any]]:
+    preset = JOURNAL_PRESETS[journal_key]
+    match_re = re.compile(preset["match_regex"], re.I)
+    y_min, y_max = parse_year_window(years_spec)
+
+    # Build topic clause if user provided subfield keywords
+    topic_clause = ""
+    topic_terms: list[str] = []
+    if topic.strip():
+        raw_parts = [t.strip() for t in re.split(r"\s+OR\s+|[,;]+", topic.strip()) if t.strip()]
+        topic_terms = raw_parts
+        quoted = [f'all:"{t}"' if " " in t else f"all:{t}" for t in raw_parts[:5]]
+        topic_clause = "(" + " OR ".join(quoted) + ")"
+
+    seen: dict[str, dict[str, Any]] = {}
+    per_query = max(40, min(150, max_results * 4))
+    for q_base in preset["queries"]:
+        q = f"({q_base}) AND {topic_clause}" if topic_clause else q_base
+        try:
+            hits = search_arxiv(q, max_results=per_query, sort_by="lastUpdatedDate")
+        except Exception as exc:
+            print(f"[warn] arXiv query failed ({q}): {exc}", file=sys.stderr)
+            continue
+        for h in hits:
+            base = re.sub(r"v\d+$", "", h["arxiv_id"])
+            if base in seen:
+                continue
+            if not is_confirmed_journal_paper(h, match_re):
+                continue
+            py = infer_pub_year(h)
+            if py is None or not (y_min <= py <= y_max):
+                continue
+            h["pub_year"] = py
+            seen[base] = h
+        time.sleep(0.6)
+
+    candidates = sorted(
+        seen.values(),
+        key=lambda x: (x.get("pub_year", 0), x.get("updated", ""), x["arxiv_id"]),
+        reverse=True,
+    )
+    if not stratify_years or len(candidates) <= max_results:
+        return candidates[:max_results]
+
+    # Round-robin stratify across years within [y_min, y_max]
+    by_year: dict[int, list[dict[str, Any]]] = {}
+    for c in candidates:
+        by_year.setdefault(int(c["pub_year"]), []).append(c)
+    years_desc = sorted(by_year.keys(), reverse=True)
+    selected: list[dict[str, Any]] = []
+    idx = 0
+    while len(selected) < max_results:
+        progressed = False
+        for y in years_desc:
+            bucket = by_year[y]
+            if idx < len(bucket) and len(selected) < max_results:
+                selected.append(bucket[idx])
+                progressed = True
+        if not progressed:
+            break
+        idx += 1
+    return selected
 
 
 def fetch_arxiv_metadata(arxiv_id: str) -> dict[str, Any]:
@@ -168,8 +358,14 @@ def safe_extract_tar(tar: tarfile.TarFile, dest: Path) -> int:
     return count
 
 
-def download_arxiv_artifacts(arxiv_id: str, paper_dir: Path, force: bool = False) -> dict[str, Any]:
-    meta = fetch_arxiv_metadata(arxiv_id)
+def download_arxiv_artifacts(
+    arxiv_id: str,
+    paper_dir: Path,
+    force: bool = False,
+    skip_pdf: bool = False,
+    pre_meta: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    meta = pre_meta if pre_meta is not None else fetch_arxiv_metadata(arxiv_id)
     pdf_path = paper_dir / "paper.pdf"
     tex_dir = paper_dir / "tex_src"
     info: dict[str, Any] = {
@@ -182,7 +378,9 @@ def download_arxiv_artifacts(arxiv_id: str, paper_dir: Path, force: bool = False
     }
 
     # 1. PDF download
-    if pdf_path.exists() and not force:
+    if skip_pdf:
+        info["pdf_downloaded"] = pdf_path.exists()
+    elif pdf_path.exists() and not force:
         info["pdf_downloaded"] = True
     else:
         pdf_url = f"https://arxiv.org/pdf/{urllib.parse.quote(arxiv_id)}.pdf"
@@ -690,20 +888,56 @@ def write_corpus_index(corpus_dir: Path, records: list[dict[str, Any]]) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser(description="Prepare authoritative literature corpus for AGY + Codex co-study.")
     ap.add_argument("--search", help="Search arXiv metadata only (unless --out is also provided with --download)")
-    ap.add_argument("--max-results", type=int, default=8, help="Max arXiv search results (default: 8)")
-    ap.add_argument("--download", action="store_true", help="When used with --search and --out, download top results")
+    ap.add_argument("--journal", choices=sorted(JOURNAL_PRESETS.keys()), help="Discover confirmed published/accepted papers for a journal preset")
+    ap.add_argument("--years", default="2024-2026", help="Publication year window for --journal discovery (default: 2024-2026)")
+    ap.add_argument("--topic", default="", help="Optional subfield keyword query (comma or OR separated) paired with --journal")
+    ap.add_argument("--no-stratify", action="store_true", help="Disable year stratification for --journal discovery")
+    ap.add_argument("--max-results", type=int, default=8, help="Max arXiv search / journal discovery results (default: 8)")
+    ap.add_argument("--download", action="store_true", help="When used with --search/--journal and --out, download discovered papers")
     ap.add_argument("--out", help="Benchmark root directory (creates <out>/corpus/)")
     ap.add_argument("--arxiv", nargs="*", default=[], help="arXiv IDs or URLs to fetch (.tex + PDF)")
     ap.add_argument("--local", nargs="*", default=[], help="Local PDF files, .tex files, or directories to ingest")
-    ap.add_argument("--max-fig-pages", type=int, default=4, help="Max rendered figure/table PNG pages per paper (default: 4)")
+    ap.add_argument("--max-fig-pages", type=int, default=4, help="Max rendered figure/table PNG pages per paper (default: 4; set 0 to skip PNG rendering)")
+    ap.add_argument("--skip-pdf", action="store_true", help="Skip PDF download for fast TeX-only macro profiling")
     ap.add_argument("--dpi", type=int, default=150, help="PNG render DPI for figure pages (default: 150)")
     ap.add_argument("--force", action="store_true", help="Re-download existing artifacts")
-    ap.add_argument("--json", action="store_true", help="Print JSON output for --search")
+    ap.add_argument("--json", action="store_true", help="Print JSON output for --search / --journal discovery")
     args = ap.parse_args()
 
     arxiv_ids = [normalize_arxiv_id(x) for x in args.arxiv if x.strip()]
+    pre_meta_map: dict[str, dict[str, Any]] = {}
 
-    if args.search:
+    if args.journal:
+        hits = discover_verified_journal_papers(
+            args.journal,
+            args.years,
+            args.topic,
+            max_results=args.max_results,
+            stratify_years=not args.no_stratify,
+        )
+        if args.json and not (args.download and args.out):
+            print(json.dumps(hits, indent=2, ensure_ascii=False))
+            return 0
+        jname = JOURNAL_PRESETS[args.journal]["display"]
+        topic_lbl = f" | topic=`{args.topic}`" if args.topic.strip() else ""
+        print(f"# Verified {jname} Papers ({len(hits)} hits, years={args.years}{topic_lbl})\n")
+        print("| arXiv ID | Year | Journal Ref / Comment | Title | Authors |")
+        print("| :--- | ---: | :--- | :--- | :--- |")
+        for h in hits:
+            auth = ", ".join(h["authors"][:3]) + (" et al." if len(h["authors"]) > 3 else "")
+            ref_lbl = (h["journal_ref"] or h.get("comment") or "-")[:60].replace("|", "/")
+            print(
+                f"| `{h['arxiv_id']}` | {h.get('pub_year', '-')} | {ref_lbl} | "
+                f"{h['title'].replace('|', '/')} | {auth} |"
+            )
+        if not (args.download and args.out):
+            return 0
+        for h in hits:
+            if h["arxiv_id"] not in arxiv_ids:
+                arxiv_ids.append(h["arxiv_id"])
+            pre_meta_map[h["arxiv_id"]] = h
+
+    elif args.search:
         hits = search_arxiv(args.search, args.max_results)
         if args.json and not (args.download and args.out):
             print(json.dumps(hits, indent=2, ensure_ascii=False))
@@ -722,11 +956,12 @@ def main() -> int:
         for h in hits:
             if h["arxiv_id"] not in arxiv_ids:
                 arxiv_ids.append(h["arxiv_id"])
+            pre_meta_map[h["arxiv_id"]] = h
 
     if not args.out:
-        ap.error("--out is required unless running --search discovery only")
+        ap.error("--out is required unless running --search or --journal discovery only")
     if not arxiv_ids and not args.local:
-        ap.error("Provide at least one --arxiv ID, --local path, or --search --download")
+        ap.error("Provide at least one --arxiv ID, --local path, or --search/--journal with --download")
 
     out_root = Path(args.out).expanduser().resolve()
     corpus_dir = out_root / "corpus"
@@ -743,8 +978,11 @@ def main() -> int:
         pdir = papers_dir / f"{pid}_{slug}"
         pdir.mkdir(parents=True, exist_ok=True)
         print(f"[{pid}] Fetching arXiv:{aid} ...", file=sys.stderr)
-        rec = download_arxiv_artifacts(aid, pdir, force=args.force)
+        pre_m = pre_meta_map.get(aid)
+        rec = download_arxiv_artifacts(aid, pdir, force=args.force, skip_pdf=args.skip_pdf, pre_meta=pre_m)
         rec["id"] = pid
+        if pre_m and pre_m.get("pub_year"):
+            rec["pub_year"] = pre_m["pub_year"]
         rec["dir"] = str(pdir.relative_to(corpus_dir))
         if rec.get("tex_downloaded"):
             tex_md = pdir / "tex_excerpt.md"

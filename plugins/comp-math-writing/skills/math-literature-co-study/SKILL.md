@@ -30,9 +30,15 @@ complementary insights, and trade-offs.
    revising an existing `.tex` draft).
 2. Gather **3--7 authoritative reference papers** from:
    - Local PDFs or `.tex` sources already provided by the user, and/or
-   - Recent, high-impact papers discovered via `search_web` or arXiv search:
+   - Recent, confirmed published/accepted papers from a target journal and
+     subfield via verified-venue discovery (or general arXiv search):
      ```bash
-     python3 ~/.gemini/config/plugins/comp-math-writing/skills/math-literature-co-study/scripts/prepare_corpus.py \
+     SCRIPTS="$HOME/.gemini/config/plugins/comp-math-writing/skills/math-literature-co-study/scripts"
+     # Verified journal + subfield discovery (rejects submitted-only preprints)
+     python3 "$SCRIPTS/prepare_corpus.py" \
+       --journal sinum --years 2023-2026 --topic "inverse problem OR Calderon" --max-results 10
+     # Or ad-hoc arXiv search
+     python3 "$SCRIPTS/prepare_corpus.py" \
        --search 'cat:math.NA AND all:"inverse problem"' --max-results 8
      ```
    Confirm the shortlist with the user when the user has not yet specified
@@ -48,11 +54,25 @@ complementary insights, and trade-offs.
      --local path/to/local_ref.pdf
    ```
    This downloads arXiv `.tex` sources (when available) + PDFs, extracts text
-   and TeX structural digests (`tex_excerpt.md`: document class, macros,
-   section hierarchy, theorem/proof cadence, captions, `pgfplots`/figure width
-   macros), detects figure/table pages, renders representative pages to PNGs
-   (`figures/page_XXX.png`), and generates `corpus/manifest.json` plus
-   `corpus/CORPUS_INDEX.md`.
+   and TeX structural digests (`tex_excerpt.md`), detects figure/table pages,
+   renders representative pages to PNGs (`figures/page_XXX.png`), and generates
+   `corpus/manifest.json` plus `corpus/CORPUS_INDEX.md`.
+4. **Compute the 4-layer deterministic quantitative profile** using
+   [scripts/quant_profile_corpus.py](./scripts/quant_profile_corpus.py) (see
+   [references/figure-taxonomy.md](./references/figure-taxonomy.md) for the exact
+   metric schema, 7-class figure taxonomy, 3-class table taxonomy, and
+   anti-dogmatism rules):
+   ```bash
+   python3 "$SCRIPTS/quant_profile_corpus.py" \
+     --corpus "$BENCH/corpus" \
+     --title "<Target Journal / Subfield>" \
+     --manuscript "<optional/path/to/draft.tex>"
+   ```
+   This outputs `QUANT_PROFILE.md` (Mean, Median, IQR P25–P75, Min–Max for
+   Abstract/Intro/section word budgets, theorem density, figure/subpanel/table
+   counts, 7-class figure-type shares, 3-class table shares, and optional
+   target-manuscript deviation audit), `quant_metrics.json`, and
+   `fig_inventory.json`.
 
 ## Stage 2: Parallel Independent Study (AGY + Codex)
 
@@ -86,9 +106,12 @@ Run both lenses **independently** on `$BENCH/corpus`:
   - Read `$BENCH/corpus/CORPUS_INDEX.md` and each paper's `tex_excerpt.md` /
     key sections of `text.txt`.
   - Visually inspect the rendered figure/table PNGs (`figures/page_XXX.png`)
-    with `read_file` to extract exact visual grammar (panel grids, fonts,
-    spines, ticks, color palettes, colormaps, slope triangles, colorbar
-    placement, 2D/3D surface shading, table rules, significant digits).
+    with `read_file` to extract exact visual grammar AND verify/correct each
+    figure's 7-class type and subpanel composition against `fig_inventory.json`.
+  - After Codex finishes, reconcile AGY + Codex visual classifications into
+    `fig_annotations.json` and re-run `quant_profile_corpus.py --annotations
+    fig_annotations.json` so final figure-type and subpanel proportions are
+    100% visually verified rather than heuristic-only.
   - If revising an existing manuscript, map concrete gaps between the user's
     draft and the corpus across all 5 dimensions.
 

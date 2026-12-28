@@ -1,12 +1,12 @@
 {
   "name": "comp-math-writing",
   "displayName": "Computational Math Writing & Figures",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "repository": "https://github.com/sweettooth8/Everything4Math",
-  "description": "Top-journal standards (SINUM, Math. Comp., SISC, SIIMS, Inverse Problems) for computational mathematics: joint AGY + Codex literature co-study, arXiv v1->vN journal referee distillation, empirically calibrated SINUM & Math. Comp. referee panels, manuscript benchmarking, and publication-grade vector figures.",
+  "description": "Top-journal writing, quantitative literature profiling, referee suites, and vector figures for computational mathematics: full SINUM skill suite (sinum, sinum-study with 36-paper 2024-2026 quantitative baseline, sinum-referee), Math. Comp. referee panel, joint AGY + Codex co-study, and publication-grade 1:1 vector plots.",
   "suggestedPrompts": [
-    "用 math-comp-referee 或 sinum-referee 对我的手稿做 AGY + Codex 双审稿人模拟审稿，逐条排查顶刊雷区与硬指标",
-    "用 journal-referee-distiller 挖掘目标期刊近三年 arXiv 多版本论文，提炼该期刊专属审稿专家 skill",
-    "联合 Codex 学习 3-5 篇目标期刊权威文献，生成 Style Dossier 后按标准润色全文并重绘矢量图"
+    "启动 sinum-study 学习 SINUM 上【你的细分领域】近年录用文献，量化统计摘要/引言/各章字数、图数与各类图片占比并对比我的手稿",
+    "按 sinum 套件全流程推进我的论文：先定量学习同领域 SINUM 文献，再对标修改正文与矢量图，最后跑 AGY + Codex 双审稿人预审",
+    "用 math-comp-referee 或 sinum-referee 的双审稿人模式（AGY + Codex）排查我的手稿雷区与硬指标"
   ]
 }

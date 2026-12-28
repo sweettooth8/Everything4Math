@@ -10,26 +10,28 @@ Top-journal writing standards, joint **Antigravity (AGY) + Codex** authoritative
 
 ### Global Rules (`rules/AGENTS.md`)
 
-Always active while the plugin is enabled. Enforces seven manuscript & review invariants:
+Always active while the plugin is enabled. Enforces six manuscript & review invariants:
 
 1. **No software or solver product names in prose** — describe only mathematical discretizations and numerical algorithms unless an implementation statement is explicitly requested.
 2. **Unlabelled theorem-like environments** — omit explanatory `[...]` subtitles on `theorem`, `lemma`, `proposition`, `corollary`, and `assumption` blocks (reserve optional brackets strictly for classical names or literature citations).
 3. **Concise 1–2 line captions** — keep figure and table captions limited to the subject and `(a)`–`(c)` subpanel mapping; place parameters and takeaways in body text.
 4. **No submission-portal boilerplate** — avoid unrequested `Data availability`, `Competing interests`, `Ethical approval`, or `CRediT` sections in `.tex` manuscripts.
-5. **Joint literature learning & dedicated style/figure workflows** — activate `math-literature-co-study` to learn authoritative target-journal papers jointly with Codex into a persisted project `style-dossier.md`, then apply `math-paper-style-benchmark` and `math-publication-figures`.
-6. **Six-move abstract framework** — structure abstracts across Problem Background → Classical Methods → Recent Advances → Limitations → Proposed Method → Theory & Numerical Validation (~35–40% setup, ~60–65% contribution and evidence).
-7. **Empirically distilled journal refereeing** — run target-journal referee skills (`sinum-referee`, `math-comp-referee`, or distill a new journal via `journal-referee-distiller`) for pre-submission audits and dual-referee AGY + Codex editorial panels.
+5. **Joint literature learning, quantitative profiling & style/figure workflows** — activate the target journal suite's study skill (`sinum` / `sinum-study`) or `math-literature-co-study` to run joint AGY + Codex learning plus 4-layer quantitative profiling into `sinum-dossier.md` / `style-dossier.md`, then apply `math-paper-style-benchmark` and `math-publication-figures`.
+6. **Empirically distilled journal suites & refereeing** — run target-journal suites (`sinum`, `sinum-study`, `sinum-referee`, `math-comp-referee`, or distill a new journal via `journal-referee-distiller`) for pre-submission audits and dual-referee AGY + Codex editorial panels.
 
-### Skills
+### Skills (8 Coordinated Skills)
 
-- **`journal-referee-distiller`** (`skills/journal-referee-distiller/`): Reverse-engineers closed-review computational mathematics journals by mining multi-version (`v1 → vN`) arXiv revision diffs of accepted/published papers and running joint AGY + Codex forensics to emit an evidence-backed `<journal>-referee` skill.
-  - `scripts/mine_arxiv_revisions.py`: Discovers verified published/accepted multi-version arXiv cohorts (presets for `sinum`, `sisc`, `siims`, `ip`, `mcomp`, `nm`, `jcp` + custom queries), fetches `v1` and `vN` TeX/PDF sources, and generates LaTeX-aware semantic `revision_diff.md` reports while filtering cosmetic-only updates.
-  - `scripts/run_codex_distill.py`: Runs `codex exec` in strict read-only ephemeral mode for both forensic referee distillation (`--mode distill`) and independent Referee #2 manuscript reviews (`--mode referee`).
-- **`sinum-referee`** (`skills/sinum-referee/`): Empirically distilled **SIAM Journal on Numerical Analysis (SINUM)** referee & Associate Editor expert grounded in 15 substantive 2024–2026 (`Vol. 62–64`) `v1 → vN` arXiv revisions jointly analyzed by AGY + Codex. Encodes 7 empirical hard acceptance bars, high-frequency rejection/major-revision landmines, 5 core numerical-analysis referee instincts, non-compensatory decision rules, and both fast AGY single-referee and AGY + Codex dual-referee panel modes.
-- **`math-comp-referee`** (`skills/math-comp-referee/`): Empirically distilled **AMS Mathematics of Computation (`Math. Comp.`)** referee & Associate Editor expert grounded in 18 verified `cat:math.NA` 2024–2026 (`Vol. 93–95`) `v1 → vN` arXiv revisions (17 substantive + 1 minor control) jointly analyzed by AGY + Codex. Encodes 8 empirical hard acceptance bars (functional/trace-dual validity, self-contained proof closure, quantified uniformity, continuous-to-discrete assembly, sharpness & scope boundaries, discriminating tests & manufactured-solution integrity, end-to-end cost/precision disclosure, theorem-level novelty), 5 AMS referee instincts, pure-theory anti-overreach calibration, and both single-referee and AGY + Codex dual-referee panel modes.
-- **`math-literature-co-study`** (`skills/math-literature-co-study/`): Orchestrates joint AGY + Codex learning of 3–7 authoritative papers from a target journal or subfield into a persisted project `style-dossier.md` (`prepare_corpus.py` + `run_codex_study.py`).
-- **`math-paper-style-benchmark`** (`skills/math-paper-style-benchmark/`): Consumes `style-dossier.md`, polishes manuscripts and 6-move abstracts (`references/abstract-framework.md`), and runs automated pre-submission LaTeX audits.
-- **`math-publication-figures`** (`skills/math-publication-figures/`): Consumes figure/table style findings and exemplars from `style-dossier.md`, enforces visual style curation, configures 1:1 journal `\textwidth` native LaTeX/PGF typography (`references/sinum-sisc-style-recipes.md`), and audits rendered outputs.
+#### SINUM Journal Skill Suite (`sinum` / `sinum-study` / `sinum-referee`)
+- **`sinum`** (`skills/sinum/`): Umbrella coordinator routing end-to-end *SIAM Journal on Numerical Analysis* manuscript preparation across `sinum-study` → `math-paper-style-benchmark` & `math-publication-figures` → `sinum-referee`.
+- **`sinum-study`** (`skills/sinum-study/`): Learns and quantitatively profiles confirmed accepted/published SINUM papers in any target subfield. Bundles a pre-mined **36-paper 2024–2026 SINUM Vol. 62–64 Tier-1 quantitative baseline** (`references/sinum-quant-baseline-2024-2026.md` + `sinum-baseline-2024-2026.json`) and runs on-demand Tier-2 subfield studies producing 4-layer quantitative budgets (Mean/Median/IQR for Abstract/Intro/section words, theorem density, figure/subpanel counts, visually verified 7-class figure-type shares & 3-class table shares, Subfield-vs-SINUM deltas, and user draft deviation audits) plus a reconciled AGY × Codex `sinum-dossier.md`.
+- **`sinum-referee`** (`skills/sinum-referee/`): Empirically distilled **SINUM** referee & Associate Editor expert grounded in 15 substantive 2024–2026 (`Vol. 62–64`) `v1 → vN` arXiv revisions jointly analyzed by AGY + Codex (7 empirical hard bars, recurring landmines, 5 referee instincts, single-referee & dual-referee AGY + Codex modes).
+
+#### Additional Journal Referees & Shared Core Engines
+- **`math-comp-referee`** (`skills/math-comp-referee/`): Empirically distilled **AMS Mathematics of Computation (`Math. Comp.`)** referee & Associate Editor expert grounded in 18 verified `cat:math.NA` 2024–2026 (`Vol. 93–95`) `v1 → vN` arXiv revisions (17 substantive + 1 minor control) jointly analyzed by AGY + Codex (8 empirical hard bars, 5 AMS referee instincts, pure-theory anti-overreach calibration, single & dual-referee modes).
+- **`math-literature-co-study`** (`skills/math-literature-co-study/`): Shared joint AGY + Codex literature co-study & 4-layer quantitative profiling engine (`prepare_corpus.py` with verified `--journal` + `--topic` discovery, `quant_profile_corpus.py`, `references/figure-taxonomy.md`, and `run_codex_study.py`).
+- **`math-paper-style-benchmark`** (`skills/math-paper-style-benchmark/`): Consumes `sinum-dossier.md` / `style-dossier.md` and `QUANT_PROFILE.md` IQR targets, polishes manuscripts and venue-calibrated abstracts, and runs automated pre-submission LaTeX audits.
+- **`math-publication-figures`** (`skills/math-publication-figures/`): Consumes dossier figure-mix budgets and exemplars, enforces visual style curation, configures 1:1 journal `\textwidth` native LaTeX/PGF typography (`references/sinum-sisc-style-recipes.md`), and audits rendered outputs.
+- **`journal-referee-distiller`** (`skills/journal-referee-distiller/`): Reverse-engineers closed-review computational mathematics journals via `mine_arxiv_revisions.py` and `run_codex_distill.py` to emit standalone `<journal>-referee` skills or full `<journal>` skill suites modeled on `sinum`.
 
 ---
 
@@ -54,14 +56,13 @@ comp-math-writing/
 ├── rules/
 │   └── AGENTS.md
 └── skills/
-    ├── journal-referee-distiller/
+    ├── sinum/
+    │   └── SKILL.md
+    ├── sinum-study/
     │   ├── SKILL.md
-    │   ├── references/
-    │   │   ├── distillation-rubric.md
-    │   │   └── referee-skill-template.md
-    │   └── scripts/
-    │       ├── mine_arxiv_revisions.py
-    │       └── run_codex_distill.py
+    │   └── references/
+    │       ├── sinum-quant-baseline-2024-2026.md
+    │       └── sinum-baseline-2024-2026.json
     ├── sinum-referee/
     │   ├── SKILL.md
     │   └── references/
@@ -72,18 +73,26 @@ comp-math-writing/
     │   └── references/
     │       ├── math-comp-evidence-2024-2026.md
     │       └── referee-report-template.md
+    ├── journal-referee-distiller/
+    │   ├── SKILL.md
+    │   ├── references/
+    │   │   ├── distillation-rubric.md
+    │   │   └── referee-skill-template.md
+    │   └── scripts/
+    │       ├── mine_arxiv_revisions.py
+    │       └── run_codex_distill.py
     ├── math-literature-co-study/
     │   ├── SKILL.md
     │   ├── references/
+    │   │   ├── figure-taxonomy.md
     │   │   ├── learning-rubric.md
     │   │   └── codex-prompts.md
     │   └── scripts/
     │       ├── prepare_corpus.py
+    │       ├── quant_profile_corpus.py
     │       └── run_codex_study.py
     ├── math-paper-style-benchmark/
-    │   ├── SKILL.md
-    │   └── references/
-    │       └── abstract-framework.md
+    │   └── SKILL.md
     └── math-publication-figures/
         ├── SKILL.md
         └── references/

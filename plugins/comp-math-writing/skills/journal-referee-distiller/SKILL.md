@@ -2,7 +2,7 @@
 name: journal-referee-distiller
 description: >-
   Reverse-engineer closed-review top computational/applied mathematics journals
-  (SINUM, SISC, SIIMS, Inverse Problems, Math. Comp., Numer. Math., JCP, etc.)
+  (SIAP, SINUM, SISC, SIIMS, Inverse Problems, Math. Comp., Numer. Math., JCP, etc.)
   by mining multi-version (v1 -> vN) arXiv revision diffs of accepted/published
   papers and running joint AGY + Codex forensics to distill an evidence-backed
   `<journal>-referee` expert skill (生成指定期刊审稿专家 skill、对照 arXiv 新旧版本反推顶刊审稿雷区与硬指标).
@@ -11,9 +11,9 @@ description: >-
 # Journal Referee Distiller (arXiv `v1 → vN` Revision Forensics)
 
 Top computational mathematics journals keep peer-review reports confidential.
-However, accepted papers posted to arXiv with multiple versions (`v1` at
-submission → `vN` after peer review and acceptance) encode the hidden referee
-demands directly in their LaTeX revision diffs.
+Public arXiv versions show how an article changed. Treat possible referee
+concerns as hypotheses. Neither the source of an edit nor the exact timing
+of submission and acceptance follows from the upload history.
 
 Use this 4-stage pipeline whenever the user asks to create or refresh a
 journal-specific referee skill (e.g., `sinum-referee`, `math-comp-referee`,
@@ -37,6 +37,14 @@ Suite** (Option A namespace group modeled on `sinum` + `sinum-study` +
   `<journal>-referee`.
 
 ## Stage 1: Mine & Diff a Verified Multi-Version Journal Cohort
+
+For the archived SIAP and SINUM 2024–2026 cohorts, use the existing `COHORT_INDEX.md`,
+`cohort_manifest.json` and revision diffs under
+`<Everything4Math>/local-library/<journal>/<journal>-2024-2026-cohort/` directly.
+Use `--journal siap` for SIAP. Its 30-day minimum includes the short S16 pair.
+For subsets, add `--offline` to the commands below first. Without that flag,
+each preset reuses stored pairs and looks up missing pairs online.
+Use `--force` for a deliberate new search and refresh.
 
 Run [scripts/mine_arxiv_revisions.py](./scripts/mine_arxiv_revisions.py) to
 discover confirmed multi-version papers published/accepted in the target journal

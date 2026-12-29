@@ -970,6 +970,18 @@ def apply_annotations(
     return applied
 
 
+def update_panel_counts(papers: list[dict[str, Any]], figures: list[dict[str, Any]]) -> None:
+    """Keep per-paper totals and distributions in sync with visual corrections."""
+    panels: dict[str, list[int]] = {}
+    for fig in figures:
+        panels.setdefault(fig["paper_id"], []).append(fig["subpanels"])
+    for paper in papers:
+        counts = panels.get(paper["id"], [])
+        paper["total_subpanels"] = sum(counts)
+        paper["multi_panel_figure_count"] = sum(n > 1 for n in counts)
+        paper["avg_subpanels_per_figure"] = round(sum(counts) / len(counts), 2) if counts else 0.0
+
+
 def aggregate_corpus(
     papers: list[dict[str, Any]],
     fig_records: list[dict[str, Any]],
@@ -1238,7 +1250,7 @@ def render_quant_markdown(
             ("table_count", "Tables / Paper"),
             ("caption_mean_words", "Caption Words"),
         ]:
-            if key in d and key in bd and bd[key].get("n", 0) > 0:
+            if d.get(key, {}).get("n", 0) and bd.get(key, {}).get("n", 0):
                 delta = round(d[key]["median"] - bd[key]["median"], 2)
                 lines.append(
                     f"| {lbl} | **{d[key]['median']}** ({d[key]['mean']}) | {bd[key]['median']} ({bd[key]['mean']}) | {delta:+.2f} |"
@@ -1277,9 +1289,9 @@ def render_quant_markdown(
             ("Theorem-Like Statements", target_metrics["theorem_total"], d["theorem_total"]),
             ("Theory / Numerics Ratio", target_metrics["theory_to_numerics_ratio"], d["theory_to_numerics_ratio"]),
             ("Figures / Paper", target_metrics["figure_count"], d["figure_count"]),
-            ("Subpanels / Figure", target_metrics["avg_subpanels_per_figure"], d["avg_subpanels_per_figure"]),
+            ("Subpanels / Figure", target_metrics["avg_subpanels_per_figure"] if target_metrics["figure_count"] else None, d["avg_subpanels_per_figure"]),
             ("Tables / Paper", target_metrics["table_count"], d["table_count"]),
-            ("Caption Mean Words", target_metrics["caption_mean_words"], d["caption_mean_words"]),
+            ("Caption Mean Words", target_metrics["caption_mean_words"] or None, d["caption_mean_words"]),
         ]
         for lbl, val, dist in audit_pairs:
             status = evaluate_band(val, dist)
@@ -1392,6 +1404,7 @@ def main() -> int:
         ann_path = Path(args.annotations).expanduser().resolve()
         if ann_path.exists():
             ann_applied = apply_annotations(all_figs, all_tabs, ann_path)
+            update_panel_counts(papers_out, all_figs)
             print(f"[info] Applied {ann_applied} visually verified annotations from {ann_path}", file=sys.stderr)
 
     agg = aggregate_corpus(papers_out, all_figs, all_tabs)

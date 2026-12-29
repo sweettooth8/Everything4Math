@@ -37,7 +37,10 @@ Before drafting or editing a single line of `.tex`:
    every Consensus Rule (`§3.1`), Dimension 1–5 convention (`§2.1–§2.5`),
    Guardrail Conflict Flag (`§2.5`), quantitative IQR band (`QUANT_PROFILE.md
    §1–§5`), and User Draft Deviation flag (`BELOW_IQR` / `ABOVE_IQR`).
-3. **If NO subfield `sinum-study` dossier exists**:
+3. **If the matching subfield study is incomplete**:
+   - Reuse any matching working corpus. If papers are needed, follow
+     `sinum-study` Stage 1 to search the local SINUM library offline first.
+     The full 36-paper baseline alone does not satisfy the subfield gate.
    - **STOP and activate `sinum-study` first** to build the verified subfield
      corpus (5–15 accepted SINUM papers), compute `QUANT_PROFILE.md`, and
      synthesize `sinum-dossier.md`.
@@ -149,7 +152,9 @@ handing back to the user:
 1. **Quantitative Before-vs.-After Re-Audit**: Re-run `quant_profile_corpus.py`
    on the revised manuscript against the `sinum-study` corpus (or Tier-1
    baseline) to verify how Abstract words, Intro words/share, section balance,
-   and caption length moved relative to the subfield IQR bands:
+   and caption length moved relative to the subfield IQR bands. For the
+   explicit Tier-1 exception, use the original local `$CORPUS` and its
+   annotations from `sinum-study` Stage 1. Keep `--out-dir` outside the library.
    ```bash
    SCRIPTS="$HOME/.gemini/config/plugins/comp-math-writing/skills/math-literature-co-study/scripts"
    python3 "$SCRIPTS/quant_profile_corpus.py" \

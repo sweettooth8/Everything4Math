@@ -1,10 +1,12 @@
 {
   "name": "comp-math-writing",
   "displayName": "Computational Math Writing & Figures",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "repository": "https://github.com/sweettooth8/Everything4Math",
-  "description": "Top-journal writing, quantitative literature profiling, referee suites, and vector figures for computational mathematics: complete SINUM skill suite (sinum, sinum-study with 36-paper 2024-2026 baseline, study-grounded sinum-write, sinum-referee), Math. Comp. referee panel, joint AGY + Codex co-study, and publication-grade 1:1 vector plots.",
+  "description": "SIAP and SINUM manuscript workflows with local literature search, quantitative profiling, study-grounded writing, simulated peer review, Math. Comp. refereeing and publication figures.",
   "suggestedPrompts": [
+    "用 siap-study 从本地 SIAP 文献库筛选逆散射论文，比较观测条件、证明和重建图，并量化分析我的手稿。",
+    "按 siap 套件推进我的论文，从科学问题和建模假设出发，完成文献对标、改稿和双审稿人预审。",
     "启动 sinum-study 学习 SINUM 上【你的细分领域】近年录用文献，量化统计摘要/引言/各章字数、图数与各类图片占比并对比我的手稿",
     "用 sinum-write 严格基于 sinum-study 学到的 sinum-dossier.md 与 QUANT_PROFILE.md 改写我的论文，并输出写前后定量对比与溯源表",
     "按 sinum 套件全流程推进我的论文：sinum-study 定量学习 → sinum-write 执笔 + 矢量重绘 → sinum-referee 双审稿人预审"

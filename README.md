@@ -12,7 +12,7 @@
 
 | 插件 | 版本 | 说明 | 文档 |
 | :--- | :---: | :--- | :--- |
-| **`comp-math-writing`** | `1.5.0` | 计算数学顶刊写作、协同文献学习、四维定量画像、审稿与绘图完整插件（适用于 *SINUM*、*SISC*、*SIIMS*、*Inverse Problems*、*Math. Comp.*、*Numer. Math.*、*JCP*）。包含 6 条全局护栏及 9 个联动 Skills：完整 **`sinum` 学-写-审套件**（`sinum`、`sinum-study` 内置 36 篇 SINUM 2024–2026 基线、`sinum-write` 强制基于 Study 结果执笔、`sinum-referee`）、`math-comp-referee` 及通用引擎（`math-literature-co-study`、`math-paper-style-benchmark`、`math-publication-figures`、`journal-referee-distiller`）。 | [中文](./plugins/comp-math-writing/README.md) / [EN](./plugins/comp-math-writing/README_en.md) |
+| **`comp-math-writing`** | `1.6.0` | 计算数学与应用数学论文写作、绘图和审稿插件，含 6 条全局规则和 13 个技能。**SIAP 与 SINUM** 各有独立的文献学习、写作与模拟审稿套件，分别内置 36 篇论文的统计基线。另含 Math. Comp. 审稿及通用文献分析、写作和绘图工具。 | [中文](./plugins/comp-math-writing/README.md) / [EN](./plugins/comp-math-writing/README_en.md) |
 
 ### 2. Standalone Skills（独立技能）
 
@@ -50,6 +50,39 @@ cd Everything4Math
 
 ---
 
+## SIAP 本地文献库
+
+[SIAP 套件](./plugins/comp-math-writing/skills/siap/SKILL.md) 面向 *SIAM Journal on Applied Mathematics*。可直接说“用 `siap-study` 离线对比逆散射的观测条件、稳定性与重建图”，也可用 `siap-write` 基于学习结果改稿，用 `siap-referee` 独立预审。
+
+项目内的 `local-library/siap/README.md` 汇总 36 篇论文和其中 18 组修订记录。原文与版本文件由 Git 忽略，克隆项目后仍可使用[统计基线](./plugins/comp-math-writing/skills/siap-study/references/siap-quant-baseline-2024-2026.md)和[修订分析](./plugins/comp-math-writing/skills/siap-referee/references/siap-evidence-2024-2026.md)。软链接安装自动定位本地库。复制安装时，在仓库根目录执行 `export SIAP_LIBRARY="$PWD/local-library/siap"` 后启动 Agent。
+
+```bash
+SKILLS=plugins/comp-math-writing/skills
+python3 "$SKILLS/math-literature-co-study/scripts/prepare_corpus.py" --journal siap --offline --topic "inverse OR scattering"
+python3 "$SKILLS/journal-referee-distiller/scripts/mine_arxiv_revisions.py" --journal siap --offline --discover-only
+```
+
+## SINUM 本地文献库
+
+项目根目录下的 `local-library/` 已被 Git 忽略。完整文献、修订源码和原始分析记录仅保存在本机，克隆仓库不会取得这些文件。软链接安装会自动定位文献库。复制安装时，可在仓库根目录执行 `export SINUM_LIBRARY="$PWD/local-library/sinum"` 后启动 Agent。
+
+| 用途 | 相对 `local-library/sinum/` 的路径 |
+| --- | --- |
+| 查看学习文献和分析结果 | `sinum-baseline-2024-2026/corpus/CORPUS_INDEX.md`、`QUANT_PROFILE.md` |
+| 查看修订稿和版本差异 | `sinum-2024-2026-cohort/COHORT_INDEX.md`、`papers/` |
+
+在仓库根目录运行以下命令可离线检索。新报告和工作副本放到 `.comp-math-benchmark/`，保留原始文献不变。
+
+```bash
+SKILLS=plugins/comp-math-writing/skills
+python3 "$SKILLS/math-literature-co-study/scripts/prepare_corpus.py" \
+  --journal sinum --offline --topic "finite element OR splitting"
+python3 "$SKILLS/journal-referee-distiller/scripts/mine_arxiv_revisions.py" \
+  --journal sinum --offline --discover-only
+```
+
+`--offline` 禁止这两个脚本联网。默认先用本地结果，数量不足时联网补齐。`--force` 会跳过本地复用。`prepare_corpus.py --arxiv` 支持指定版本，省略版本时优先使用本地存档。期刊检索使用基线库，修订库中的初稿仅供单独指定或版本对照。
+
 ## 仓库目录
 
 ```text
@@ -70,6 +103,10 @@ Everything4Math/
 │           ├── math-paper-style-benchmark/
 │           ├── math-publication-figures/
 │           ├── journal-referee-distiller/
+│           ├── siap/
+│           ├── siap-study/
+│           ├── siap-write/
+│           ├── siap-referee/
 │           ├── sinum/
 │           ├── sinum-study/
 │           ├── sinum-write/

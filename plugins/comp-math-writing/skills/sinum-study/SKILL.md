@@ -67,23 +67,40 @@ machine-readable JSON at
 
 ## 2. Tier-2 Subfield Workflow (4 Stages)
 
-### Stage 1: Discover & Download Verified Subfield SINUM Papers (5–15 Papers)
-Use the shared `prepare_corpus.py` script with `--journal sinum` (enforces
-strict acceptance filtering—rejects submitted-only preprints!) and `--topic`:
+### Stage 1: Select verified subfield SINUM papers (5–15 papers)
+
+Start with the read-only local collection. With the linked plugin, `LIB`
+below resolves to `<Everything4Math>/local-library/sinum`. For a copied
+installation, set `SINUM_LIBRARY` to that directory. For journal-wide work,
+read `$CORPUS/CORPUS_INDEX.md`, `manifest.json`, `QUANT_PROFILE.md` and the
+paper files directly. Preserve the original P identifiers for visual
+annotations. When recomputing the full baseline use
+`--annotations "$CORPUS/fig_annotations_visual_sample.json"` and a separate
+`--out-dir` under the working benchmark. Do not reuse P labels on a subset.
 
 ```bash
-SCRIPTS="$HOME/.gemini/config/plugins/comp-math-writing/skills/math-literature-co-study/scripts"
+PLUGIN="$HOME/.gemini/config/plugins/comp-math-writing"
+SCRIPTS="$PLUGIN/skills/math-literature-co-study/scripts"
+LIB="${SINUM_LIBRARY:-$PLUGIN/../../local-library/sinum}"
+CORPUS="$LIB/sinum-baseline-2024-2026/corpus"
 BENCH="<workspace>/.comp-math-benchmark/sinum-<subfield-slug>"
 
-# 1. Preview confirmed accepted SINUM papers in the target subfield
+# Preview local titles, abstracts and author matches
 python3 "$SCRIPTS/prepare_corpus.py" \
-  --journal sinum --years 2022-2026 --topic "<keyword1 OR keyword2>" --max-results 12
+  --offline --journal sinum --years 2022-2026 --topic "<keyword1 OR keyword2>" --max-results 12
 
-# 2. Download verified shortlist (.tex + PDF + rendered figure/table PNGs)
+# Build an independent working corpus from the selected local papers
 python3 "$SCRIPTS/prepare_corpus.py" \
-  --journal sinum --years 2022-2026 --topic "<keyword1 OR keyword2>" \
+  --offline --journal sinum --years 2022-2026 --topic "<keyword1 OR keyword2>" \
   --max-results 10 --download --max-fig-pages 4 --dpi 150 --out "$BENCH"
 ```
+With `--offline`, `--download` prepares a working copy without network access.
+For an exact shortlist use `--offline --arxiv <ids...> --out "$BENCH"`.
+If coverage is insufficient and online discovery is appropriate, omit
+`--offline`. Local hits take priority and arXiv fills the remaining slots.
+Use `--force` only for an intentional refresh. If there is no local library,
+the bundled Tier-1 statistics remain available.
+
 You may also mix `--arxiv <id1> <id2>` or `--local <path.pdf>` if the user
 provides specific SINUM papers. Confirm the shortlist with the user when they
 have not pre-selected exact papers.

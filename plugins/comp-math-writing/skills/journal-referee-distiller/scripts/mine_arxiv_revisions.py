@@ -3,7 +3,7 @@
 compute LaTeX-aware semantic revision diffs to reverse-engineer referee criteria.
 
 Features:
-  - Journal presets (SINUM, SISC, SIIMS, IP/Inverse Problems, MCOMP, NM, JCP)
+  - Journal presets (SINUM, SIAP, SISC, SIIMS, IP/Inverse Problems, MCOMP, NM, JCP)
     plus custom journal queries and year-window filtering.
   - Strict acceptance filtering (requires published journal_ref or accepted/to-appear
     comment; excludes submitted-only drafts and short pre-review typo updates).
@@ -43,6 +43,17 @@ ATOM_NS = {
 }
 
 JOURNAL_PRESETS: dict[str, dict[str, Any]] = {
+    "siap": {
+        "display": "SIAM Journal on Applied Mathematics (SIAP)",
+        "queries": [
+            'jr:"SIAM J. Appl. Math."',
+            'jr:"SIAM Journal on Applied Mathematics"',
+            'co:"SIAM Journal on Applied Mathematics"',
+            'co:"SIAM J. Appl. Math."',
+            'co:"SIAP"',
+        ],
+        "match_regex": r"\b(?:SIAM\s+J(?:ournal)?\.?\s+(?:(?:on|of)\s+)?Appl(?:ied)?\.?\s+Math(?:ematics)?\b|SIAP\b)",
+    },
     "sinum": {
         "display": "SIAM Journal on Numerical Analysis (SINUM)",
         "queries": [
@@ -972,19 +983,53 @@ def write_cohort_index(out_dir: Path, journal_label: str, year_range: str, summa
     (out_dir / "COHORT_INDEX.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+LOCAL_JOURNALS = ("sinum", "siap")
+
+
+def journal_library(journal: str) -> Path:
+    # Resolve the plugin symlink even when invoked from a manuscript workspace.
+    override = os.environ.get(f"{journal.upper()}_LIBRARY")
+    if override:
+        return Path(override).expanduser().resolve()
+    return (Path(__file__).resolve().parent / "../../../../../local-library" / journal).resolve()
+
+
+def local_revision_pairs(cohort: Path) -> dict[str, dict[str, Any]]:
+    manifest = cohort / "cohort_manifest.json"
+    pairs = {}
+    if manifest.is_file():
+        for rec in json.loads(manifest.read_text(encoding="utf-8"))["papers"]:
+            diff = (cohort / rec["diff_file"]).resolve()
+            if cohort not in diff.parents or not diff.is_file():
+                continue
+            if all(any((diff.parent / v / "tex_src").rglob("*.tex"))
+                   or (diff.parent / v / "pdf_text.txt").is_file() for v in ("v1", "vN")):
+                pairs[rec["base_id"]] = rec
+    return pairs
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Mine multi-version arXiv papers from a target journal and extract semantic v1->vN diffs.")
-    ap.add_argument("--journal", default="sinum", help="Journal preset (sinum, sisc, siims, ip, mcomp, nm, jcp) or custom display name")
+    ap.add_argument("--journal", default="sinum", help="Journal preset (sinum, siap, sisc, siims, ip, mcomp, nm, jcp) or custom display name")
     ap.add_argument("--journal-query", action="append", default=[], help="Custom arXiv search query (repeatable; overrides preset queries if provided)")
     ap.add_argument("--match-regex", default="", help="Custom regex to verify journal_ref/comment acceptance")
     ap.add_argument("--years", default="2024-2026", help="Publication year range YYYY-YYYY (default: 2024-2026)")
-    ap.add_argument("--min-span-days", type=int, default=60, help="Min days between v1 and vN to filter out quick typo fixes (default: 60)")
+    ap.add_argument("--min-span-days", type=int, help="Min days between v1 and vN (default: 30 for SIAP, 60 otherwise)")
     ap.add_argument("--max-papers", type=int, default=12, help="Target number of diverse multi-version papers to download & diff (default: 12)")
     ap.add_argument("--arxiv-ids", nargs="*", default=[], help="Explicit arXiv IDs to inspect instead of discovery search")
     ap.add_argument("--discover-only", action="store_true", help="Only list matching multi-version candidates without downloading")
     ap.add_argument("--out", help="Output cohort directory (required unless --discover-only)")
     ap.add_argument("--force", action="store_true", help="Re-download existing version sources")
+    ap.add_argument("--offline", action="store_true", help="Only use the local SIAP or SINUM revision cohort")
     args = ap.parse_args()
+    journal = args.journal.lower()
+    if args.min_span_days is None:
+        args.min_span_days = 30 if journal == "siap" else 60
+    use_library = journal in LOCAL_JOURNALS and not (args.force or args.journal_query or args.match_regex)
+    if args.offline and not use_library:
+        ap.error("--offline requires the SIAP or SINUM preset without custom queries, regex or --force")
+    if args.max_papers < 1:
+        ap.error("--max-papers must be positive")
 
     ym = re.match(r"^(\d{4})-(\d{4})$", args.years.strip())
     if not ym:
@@ -1002,18 +1047,39 @@ def main() -> int:
         match_pat = args.match_regex or re.escape(args.journal)
     match_re = re.compile(match_pat, re.I)
 
+    libraries = {name: journal_library(name) for name in LOCAL_JOURNALS}
+    cached = {}
+    if use_library:
+        cohort = libraries[journal] / f"{journal}-2024-2026-cohort"
+        cached = local_revision_pairs(cohort)
     candidates: list[dict[str, Any]] = []
     if args.arxiv_ids:
-        bases = [normalize_base_id(x)[0] for x in args.arxiv_ids if x.strip()]
-        url = f"https://export.arxiv.org/api/query?id_list={urllib.parse.quote(','.join(bases))}&max_results={len(bases)}"
-        for it in parse_feed(http_get(url)):
-            it["pub_year"] = extract_pub_year(it)
-            it["span_days"] = days_between(it["published"], it["updated"])
-            if it["latest_version"] >= 2:
-                candidates.append(it)
+        bases = list(dict.fromkeys(normalize_base_id(x)[0] for x in args.arxiv_ids if x.strip()))
+        candidates = [cached[b] for b in bases if b in cached]
+        missing = [b for b in bases if b not in cached]
+        if missing and args.offline:
+            ap.error(f"No local {journal.upper()} revision pair for: {', '.join(missing)}")
+        if missing:
+            url = f"https://export.arxiv.org/api/query?id_list={urllib.parse.quote(','.join(missing))}&max_results={len(missing)}"
+            for it in parse_feed(http_get(url)):
+                it["pub_year"] = extract_pub_year(it)
+                it["span_days"] = days_between(it["published"], it["updated"])
+                if it["latest_version"] >= 2:
+                    candidates.append(it)
+        selected = candidates
     else:
-        print(f"Discovering multi-version {journal_label} papers ({year_min}-{year_max}, span>={args.min_span_days}d)...", file=sys.stderr)
-        candidates = discover_candidates(queries, match_re, year_min, year_max, args.min_span_days)
+        candidates = [
+            p for p in cached.values() if year_min <= p["pub_year"] <= year_max
+            and p["span_days"] >= args.min_span_days and is_confirmed_venue_paper(p, match_re)
+        ]
+        selected = select_diverse_cohort(candidates, args.max_papers)
+        if len(selected) < args.max_papers and not args.offline:
+            print(f"Discovering multi-version {journal_label} papers ({year_min}-{year_max})...", file=sys.stderr)
+            remote = discover_candidates(queries, match_re, year_min, year_max, args.min_span_days)
+            seen = {p["base_id"] for p in candidates}
+            extra = [p for p in remote if p["base_id"] not in seen]
+            candidates.extend(extra)
+            selected.extend(select_diverse_cohort(extra, args.max_papers - len(selected)))
 
     if args.discover_only:
         print(f"# Candidate Multi-Version {journal_label} Papers ({len(candidates)} matched)\n")
@@ -1031,15 +1097,29 @@ def main() -> int:
         ap.error("--out is required unless --discover-only is set")
 
     out_dir = Path(args.out).expanduser().resolve()
+    if any(root == out_dir or root in out_dir.parents for root in libraries.values()):
+        ap.error("Choose a working directory outside the read-only journal libraries")
+    if not selected:
+        ap.error("No matching revision pairs")
     papers_dir = out_dir / "papers"
     papers_dir.mkdir(parents=True, exist_ok=True)
 
-    # Pull slightly more than max_papers if available so we can keep rich substantive pairs
-    selected = candidates if args.arxiv_ids else select_diverse_cohort(candidates, args.max_papers)
     print(f"Selected {len(selected)} diverse papers from {len(candidates)} verified candidates.", file=sys.stderr)
 
     summaries: list[dict[str, Any]] = []
-    for idx, meta in enumerate(selected, 1):
+    # Preserve S identifiers referenced by the published referee skill.
+    reserved = {p["id"] for p in cached.values()}
+    idx = 0
+    for meta in selected:
+        if "diff_file" in meta:
+            source = (cohort / meta["diff_file"]).parent
+            print(f"[{meta['id']}] Reusing local revision pair {meta['base_id']}", file=sys.stderr)
+            shutil.copytree(source, papers_dir / source.name, dirs_exist_ok=True)
+            summaries.append(meta)
+            continue
+        idx += 1
+        while f"S{idx}" in reserved:
+            idx += 1
         pid = f"S{idx}"
         slug = re.sub(r"[^A-Za-z0-9._-]+", "_", meta["base_id"])
         pdir = papers_dir / f"{pid}_{slug}"

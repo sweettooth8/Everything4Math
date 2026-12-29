@@ -2,7 +2,7 @@
 name: math-publication-figures
 description: >-
   Design and generate publication-grade vector figures for computational
-  mathematics papers (SINUM, SISC, Inverse Problems). Enforces a mandatory
+  mathematics papers (SIAP, SINUM, SISC, Inverse Problems). Enforces a mandatory
   top-journal visual style curation step before plotting, native LaTeX/PGF
   typography at 1:1 print width, and automated post-render inspection. Use when
   creating, redesigning, or upgrading paper plots, convergence curves, bar
@@ -19,14 +19,17 @@ paper. Follow this four-stage workflow.
 Unless the user has already locked a visual style in the current project (or
 explicitly asked to reuse a known recipe):
 
-1. Categorize every figure needed by type:
+1. For SIAP, identify the observable and the claim tested by each panel.
+   Consider geometry and measurement schematics, parameter or stability
+   diagrams, time traces and matched model/data comparisons.
+   Categorize every figure needed by type:
    - **Line / convergence / spectrum plots** (log-log slopes, error vs. budget,
      singular value decay)
    - **Bar / discrete comparison plots** (ranks, subspace dimensions, ablations)
    - **2D/3D field, PDE, or manifold/surface plots** (curvature, error maps,
      deformed meshes, sensor layouts)
 2. Check whether a joint AGY + Codex dossier (`style-dossier.md` or
-   `sinum-dossier.md` + `QUANT_PROFILE.md` from `sinum-study` /
+   `siap-dossier.md` or `sinum-dossier.md` + `QUANT_PROFILE.md` from `siap-study` / `sinum-study` /
    `math-literature-co-study`) and its rendered authoritative paper figure PNGs
    (`corpus/papers/*/figures/page_*.png`) exist for this project; if so,
    calibrate figure count, multi-panel grouping (`subpanels/figure`), and the
@@ -38,7 +41,7 @@ explicitly asked to reuse a known recipe):
    `<journal>-study` skill (or `math-literature-co-study`) first so both AGY
    and Codex visually extract authentic venue plotting conventions. Combine
    those extracted exemplars with **2--3 distinct top-journal visual options
-   per category** drawn from high-citation *SINUM*, *SISC*, *Inverse Problems*,
+   per category** drawn from high-citation *SIAP*, *SINUM*, *SISC*, *Inverse Problems*,
    or computational geometry venues (e.g., *pgfplots* native LaTeX style,
    dashed target-frame bar charts, *Ghattas/Stadler* diverging colormaps,
    *Keenan Crane* matte ceramic surfaces with crisp vector isolines).

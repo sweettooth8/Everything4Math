@@ -2,7 +2,7 @@
 name: math-paper-style-benchmark
 description: >-
   Benchmark and polish computational and applied mathematics manuscripts against
-  authoritative top-journal literature (Inverse Problems, SINUM, SISC, SIIMS).
+  authoritative top-journal literature (Inverse Problems, SIAP, SINUM, SISC, SIIMS).
   Use when drafting, structuring, revising, or auditing an academic or
   computational-math paper's abstract, narrative arc, theorem-proof cadence,
   numerical experiment prose, captions, tables, or journal conventions
@@ -21,13 +21,13 @@ Before drafting major sections or doing a holistic revision pass:
 
 1. Check if the workspace already contains a persisted Style Dossier at
    `<workspace>/.comp-math-benchmark/<venue-slug>/style-dossier.md` (or a
-   journal-specific suite dossier such as `sinum-dossier.md` and
-   `QUANT_PROFILE.md` produced by `sinum-study` / `math-literature-co-study`).
+   journal-specific suite dossier such as `siap-dossier.md` or `sinum-dossier.md` and
+   `QUANT_PROFILE.md` produced by `siap-study` / `sinum-study` / `math-literature-co-study`).
    If so, load both its qualitative consensus rules AND its quantitative target
    bands (IQR P25–P75 for Abstract words, Introduction word/share budget,
    section proportions, and caption length), treating IQR bands as diagnostic
    targets rather than rigid quotas.
-2. Otherwise, activate the target journal's study skill (e.g., **`sinum-study`**
+2. Otherwise, activate the target journal's study skill (e.g., **`siap-study`** for *SIAP* or **`sinum-study`**
    for *SINUM*) or **`math-literature-co-study`** to curate authoritative
    reference papers, compute quantitative telemetry via `quant_profile_corpus.py`,
    run **AGY + Codex** independently (`run_codex_study.py --mode study`), and

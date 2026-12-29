@@ -37,6 +37,17 @@ ATOM_NS = {
 }
 
 JOURNAL_PRESETS: dict[str, dict[str, Any]] = {
+    "siap": {
+        "display": "SIAM Journal on Applied Mathematics (SIAP)",
+        "queries": [
+            'jr:"SIAM J. Appl. Math."',
+            'jr:"SIAM Journal on Applied Mathematics"',
+            'co:"SIAM Journal on Applied Mathematics"',
+            'co:"SIAM J. Appl. Math."',
+            'co:"SIAP"',
+        ],
+        "match_regex": r"\b(?:SIAM\s+J(?:ournal)?\.?\s+(?:(?:on|of)\s+)?Appl(?:ied)?\.?\s+Math(?:ematics)?\b|SIAP\b)",
+    },
     "sinum": {
         "display": "SIAM Journal on Numerical Analysis (SINUM)",
         "queries": [
@@ -255,6 +266,85 @@ def is_confirmed_journal_paper(entry: dict[str, Any], match_re: re.Pattern[str])
     return False
 
 
+LOCAL_JOURNALS = ("sinum", "siap")
+
+
+def journal_library(journal: str) -> Path:
+    # Resolve the plugin symlink even when invoked from a manuscript workspace.
+    override = os.environ.get(f"{journal.upper()}_LIBRARY")
+    if override:
+        return Path(override).expanduser().resolve()
+    return (Path(__file__).resolve().parent / "../../../../../local-library" / journal).resolve()
+
+
+def local_journal_papers(library: Path, journal: str) -> dict[str, tuple[dict[str, Any], Path]]:
+    """Index the prepared corpus by exact arXiv version, without contacting arXiv."""
+    corpus = library / f"{journal}-baseline-2024-2026" / "corpus"
+    manifest = corpus / "manifest.json"
+    papers = {}
+    if manifest.is_file():
+        for rec in json.loads(manifest.read_text(encoding="utf-8"))["papers"]:
+            folder = (corpus / rec["dir"]).resolve()
+            if corpus not in folder.parents or not (folder / "paper.pdf").is_file():
+                continue
+            meta = dict(rec["meta"], pub_year=rec["pub_year"])
+            papers[rec["arxiv_id"]] = (meta, folder)
+    return papers
+
+
+def revision_sources(library: Path, journal: str, requested: list[str]) -> dict[str, tuple[dict[str, Any], Path]]:
+    """Serve explicit IDs from the TeX pairs without adding drafts to journal searches."""
+    cohort = library / f"{journal}-2024-2026-cohort"
+    manifest = cohort / "cohort_manifest.json"
+    sources = {}
+    if requested and manifest.is_file():
+        for pair in json.loads(manifest.read_text(encoding="utf-8"))["papers"]:
+            for version, aid in (("v1", pair["v1_id"]), ("vN", pair["latest_id"])):
+                if aid not in requested and not (version == "vN" and pair["base_id"] in requested):
+                    continue
+                folder = (cohort / pair["diff_file"]).resolve().parent / version
+                if cohort not in folder.parents or not any((folder / "tex_src").rglob("*.tex")):
+                    continue
+                meta = {k: pair[k] for k in ("title", "authors", "published")}
+                meta["arxiv_id"] = aid
+                if version == "vN":
+                    meta.update(pub_year=pair["pub_year"], journal_ref=pair["journal_ref"])
+                else:
+                    meta["comment"] = "Initial arXiv draft. Bibliographic title from the revision pair."
+                sources[aid] = (meta, folder)
+    return sources
+
+
+def local_journal_hits(papers, journal: str, years: str, topic: str) -> list[dict[str, Any]]:
+    start, end = parse_year_window(years)
+    terms = [t.strip().casefold() for t in re.split(r"\s+OR\s+|[,;]+", topic, flags=re.I) if t.strip()]
+    venue = re.compile(JOURNAL_PRESETS[journal]["match_regex"], re.I)
+    hits = []
+    for meta, _ in papers.values():
+        if not start <= meta["pub_year"] <= end or not is_confirmed_journal_paper(meta, venue):
+            continue
+        text = " ".join([meta["title"], meta.get("summary", ""), *meta["authors"]]).casefold()
+        if not terms or any(term in text for term in terms):
+            hits.append(meta)
+    return hits
+
+
+def select_papers(candidates, max_results: int, stratify_years: bool) -> list[dict[str, Any]]:
+    if not stratify_years or len(candidates) <= max_results:
+        return candidates[:max_results]
+    by_year: dict[int, list[dict[str, Any]]] = {}
+    for c in candidates:
+        by_year.setdefault(int(c["pub_year"]), []).append(c)
+    selected = []
+    for i in range(max(map(len, by_year.values()))):
+        for year in sorted(by_year, reverse=True):
+            if i < len(by_year[year]):
+                selected.append(by_year[year][i])
+                if len(selected) == max_results:
+                    return selected
+    return selected
+
+
 def discover_verified_journal_papers(
     journal_key: str,
     years_spec: str,
@@ -302,27 +392,7 @@ def discover_verified_journal_papers(
         key=lambda x: (x.get("pub_year", 0), x.get("updated", ""), x["arxiv_id"]),
         reverse=True,
     )
-    if not stratify_years or len(candidates) <= max_results:
-        return candidates[:max_results]
-
-    # Round-robin stratify across years within [y_min, y_max]
-    by_year: dict[int, list[dict[str, Any]]] = {}
-    for c in candidates:
-        by_year.setdefault(int(c["pub_year"]), []).append(c)
-    years_desc = sorted(by_year.keys(), reverse=True)
-    selected: list[dict[str, Any]] = []
-    idx = 0
-    while len(selected) < max_results:
-        progressed = False
-        for y in years_desc:
-            bucket = by_year[y]
-            if idx < len(bucket) and len(selected) < max_results:
-                selected.append(bucket[idx])
-                progressed = True
-        if not progressed:
-            break
-        idx += 1
-    return selected
+    return select_papers(candidates, max_results, stratify_years)
 
 
 def fetch_arxiv_metadata(arxiv_id: str) -> dict[str, Any]:
@@ -440,6 +510,27 @@ def download_arxiv_artifacts(
         time.sleep(0.5)
 
     return info
+
+
+def reuse_local_paper(meta: dict[str, Any], source: Path, dest: Path, skip_pdf: bool) -> dict[str, Any]:
+    # Keep generated digests, rendering options and all writes in the working corpus.
+    has_tex = any((source / "tex_src").rglob("*.tex"))
+    if has_tex:
+        shutil.copytree(source / "tex_src", dest / "tex_src", dirs_exist_ok=True)
+    has_pdf = not skip_pdf and (source / "paper.pdf").is_file()
+    if has_pdf:
+        shutil.copy2(source / "paper.pdf", dest / "paper.pdf")
+    if (source / "text.txt").is_file():
+        shutil.copy2(source / "text.txt", dest / "text.txt")
+    label = f"{source.parent.name}/{source.name}" if source.name in ("v1", "vN") else source.name
+    notes = [f"Reused local journal library: {label}"]
+    if source.name == "v1":
+        notes.append(meta["comment"])
+    return {
+        "source_type": "arxiv", "arxiv_id": meta["arxiv_id"], "meta": meta,
+        "pdf_downloaded": has_pdf, "tex_downloaded": has_tex,
+        "notes": notes,
+    }
 
 
 def ingest_local_source(src_path: Path, paper_dir: Path) -> dict[str, Any]:
@@ -846,7 +937,8 @@ def write_corpus_index(corpus_dir: Path, records: list[dict[str, Any]]) -> None:
         title = (meta.get("title") or r.get("pdf_stats", {}).get("pdf_title") or pid).replace("|", "/")
         if len(title) > 70:
             title = title[:67] + "..."
-        yr_venue = " / ".join(x for x in [meta.get("published", "")[:4], meta.get("journal_ref", "")] if x) or r.get("arxiv_id") or "local"
+        year = str(r.get("pub_year") or meta.get("published", "")[:4])
+        yr_venue = " / ".join(x for x in [year, meta.get("journal_ref", "")] if x) or r.get("arxiv_id") or "local"
         pdf_s = r.get("pdf_stats") or {}
         tex_s = r.get("tex_stats") or {}
         has_tex = "yes" if tex_s else "no"
@@ -901,20 +993,47 @@ def main() -> int:
     ap.add_argument("--skip-pdf", action="store_true", help="Skip PDF download for fast TeX-only macro profiling")
     ap.add_argument("--dpi", type=int, default=150, help="PNG render DPI for figure pages (default: 150)")
     ap.add_argument("--force", action="store_true", help="Re-download existing artifacts")
+    ap.add_argument("--offline", action="store_true", help="Only use local SIAP/SINUM libraries and --local inputs")
     ap.add_argument("--json", action="store_true", help="Print JSON output for --search / --journal discovery")
     args = ap.parse_args()
 
-    arxiv_ids = [normalize_arxiv_id(x) for x in args.arxiv if x.strip()]
+    if args.offline and (args.force or args.search or args.journal not in (None, *LOCAL_JOURNALS)):
+        ap.error("--offline supports --journal sinum/siap, --arxiv and --local without --force")
+    if args.max_results < 1:
+        ap.error("--max-results must be positive")
+    libraries = {journal: journal_library(journal) for journal in LOCAL_JOURNALS}
+    requested = [normalize_arxiv_id(x) for x in args.arxiv if x.strip()]
+    baseline = {}
+    cached = {}
+    if not args.force:
+        # Bare --arxiv requests can reuse either archive. A venue search stays isolated.
+        for journal, root in libraries.items():
+            if args.journal == journal or (not args.journal and requested):
+                baseline.update(local_journal_papers(root, journal))
+                cached.update(revision_sources(root, journal, requested))
+        cached.update(baseline)
+    # Never substitute a different revision for an explicitly versioned request.
+    aliases = {re.sub(r"v\d+$", "", aid): aid for aid, (_, src) in cached.items() if src.name != "v1"}
+    arxiv_ids = list(dict.fromkeys(aliases.get(aid, aid) for aid in requested))
+    if args.offline:
+        missing = [aid for aid in arxiv_ids if aid not in cached]
+        if missing:
+            ap.error(f"Not in local journal library: {', '.join(missing)}")
     pre_meta_map: dict[str, dict[str, Any]] = {}
 
     if args.journal:
-        hits = discover_verified_journal_papers(
-            args.journal,
-            args.years,
-            args.topic,
-            max_results=args.max_results,
-            stratify_years=not args.no_stratify,
-        )
+        hits = []
+        if args.journal in libraries:
+            local = local_journal_hits(baseline, args.journal, args.years, args.topic)
+            hits = select_papers(local, args.max_results, not args.no_stratify)
+            print(f"{args.journal.upper()} library: {len(hits)} local matches ({libraries[args.journal]})", file=sys.stderr)
+        if len(hits) < args.max_results and not args.offline:
+            remote = discover_verified_journal_papers(
+                args.journal, args.years, args.topic, args.max_results, not args.no_stratify,
+            )
+            seen = {re.sub(r"v\d+$", "", h["arxiv_id"]) for h in hits}
+            hits.extend(h for h in remote if re.sub(r"v\d+$", "", h["arxiv_id"]) not in seen)
+            hits = hits[:args.max_results]
         if args.json and not (args.download and args.out):
             print(json.dumps(hits, indent=2, ensure_ascii=False))
             return 0
@@ -961,9 +1080,13 @@ def main() -> int:
     if not args.out:
         ap.error("--out is required unless running --search or --journal discovery only")
     if not arxiv_ids and not args.local:
+        if args.offline and args.journal:
+            ap.error(f"No matching papers in local {args.journal.upper()} library")
         ap.error("Provide at least one --arxiv ID, --local path, or --search/--journal with --download")
 
     out_root = Path(args.out).expanduser().resolve()
+    if any(root == out_root or root in out_root.parents for root in libraries.values()):
+        ap.error("Choose a working directory outside the read-only journal libraries")
     corpus_dir = out_root / "corpus"
     papers_dir = corpus_dir / "papers"
     papers_dir.mkdir(parents=True, exist_ok=True)
@@ -977,9 +1100,14 @@ def main() -> int:
         slug = re.sub(r"[^A-Za-z0-9._-]+", "_", aid)
         pdir = papers_dir / f"{pid}_{slug}"
         pdir.mkdir(parents=True, exist_ok=True)
-        print(f"[{pid}] Fetching arXiv:{aid} ...", file=sys.stderr)
         pre_m = pre_meta_map.get(aid)
-        rec = download_arxiv_artifacts(aid, pdir, force=args.force, skip_pdf=args.skip_pdf, pre_meta=pre_m)
+        if aid in cached:
+            print(f"[{pid}] Reusing local arXiv:{aid}", file=sys.stderr)
+            pre_m, source = cached[aid]
+            rec = reuse_local_paper(pre_m, source, pdir, args.skip_pdf)
+        else:
+            print(f"[{pid}] Fetching arXiv:{aid} ...", file=sys.stderr)
+            rec = download_arxiv_artifacts(aid, pdir, force=args.force, skip_pdf=args.skip_pdf, pre_meta=pre_m)
         rec["id"] = pid
         if pre_m and pre_m.get("pub_year"):
             rec["pub_year"] = pre_m["pub_year"]

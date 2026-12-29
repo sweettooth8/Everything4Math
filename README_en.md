@@ -12,7 +12,7 @@ A curated collection of AI agent plugins and skills for computational and applie
 
 | Plugin | Version | Description | Docs |
 | :--- | :---: | :--- | :--- |
-| **`comp-math-writing`** | `1.5.0` | End-to-end top-journal writing, literature co-study, 4-layer quantitative profiling, peer-review, and vector figure suite for *SINUM*, *SISC*, *SIIMS*, *Inverse Problems*, *Math. Comp.*, *Numer. Math.*, and *JCP*. Bundles 6 global guardrails and 9 coordinated skills: the full **`sinum` study-write-referee suite** (`sinum`, `sinum-study` with 36-paper 2024–2026 baseline, study-grounded `sinum-write`, `sinum-referee`), `math-comp-referee`, and shared engines (`math-literature-co-study`, `math-paper-style-benchmark`, `math-publication-figures`, `journal-referee-distiller`). | [中文](./plugins/comp-math-writing/README.md) / [EN](./plugins/comp-math-writing/README_en.md) |
+| **`comp-math-writing`** | `1.6.0` | Computational and applied mathematics writing, figures and review. Six rules and 13 skills include **SIAP and SINUM** suites with separate 36-paper baselines, literature study, writing and simulated review, plus Math. Comp. refereeing and shared engines. | [中文](./plugins/comp-math-writing/README.md) / [EN](./plugins/comp-math-writing/README_en.md) |
 
 ### 2. Standalone Skills
 
@@ -50,6 +50,41 @@ cd Everything4Math
 
 ---
 
+## Local SIAP library
+
+The [SIAP suite](./plugins/comp-math-writing/skills/siap/SKILL.md) covers *SIAM Journal on Applied Mathematics*. Use `siap-study` to compare observation regimes and evidence, `siap-write` to revise a draft and `siap-referee` for a simulated review.
+
+The private index at `local-library/siap/README.md` covers 36 papers and 18 revision pairs from that sample. Git excludes the library. The [quantitative baseline](./plugins/comp-math-writing/skills/siap-study/references/siap-quant-baseline-2024-2026.md) and [revision analysis](./plugins/comp-math-writing/skills/siap-referee/references/siap-evidence-2024-2026.md) ship with the plugin. Linked installs locate the library automatically. For a copy, set `export SIAP_LIBRARY="$PWD/local-library/siap"` at the repository root before starting the agent.
+
+```bash
+SKILLS=plugins/comp-math-writing/skills
+python3 "$SKILLS/math-literature-co-study/scripts/prepare_corpus.py" --journal siap --offline --topic "inverse OR scattering"
+python3 "$SKILLS/journal-referee-distiller/scripts/mine_arxiv_revisions.py" --journal siap --offline --discover-only
+```
+
+## Local SINUM library
+
+Git ignores `local-library/`. Cloning the project does not fetch the papers.
+Linked installs resolve the checkout automatically. For copied installs,
+run `export SINUM_LIBRARY="$PWD/local-library/sinum"` at the repository root
+before starting the agent. Use `sinum-baseline-2024-2026/corpus/` for study
+and `sinum-2024-2026-cohort/` for revision pairs within that directory.
+Keep working copies under `.comp-math-benchmark/`.
+
+```bash
+SKILLS=plugins/comp-math-writing/skills
+python3 "$SKILLS/math-literature-co-study/scripts/prepare_corpus.py" \
+  --journal sinum --offline --topic "finite element OR splitting"
+python3 "$SKILLS/journal-referee-distiller/scripts/mine_arxiv_revisions.py" \
+  --journal sinum --offline --discover-only
+```
+
+Both commands prioritize local results and can fill gaps online. Use
+`--offline` to disable network access or `--force` for a deliberate refresh.
+`prepare_corpus.py --arxiv` honors explicit versions and prefers archived
+versions for bare IDs. Journal searches use the baseline corpus. Initial
+drafts from the revision cohort are available separately by version.
+
 ## Repository Structure
 
 ```text
@@ -70,6 +105,10 @@ Everything4Math/
 │           ├── math-paper-style-benchmark/
 │           ├── math-publication-figures/
 │           ├── journal-referee-distiller/
+│           ├── siap/
+│           ├── siap-study/
+│           ├── siap-write/
+│           ├── siap-referee/
 │           ├── sinum/
 │           ├── sinum-study/
 │           ├── sinum-write/

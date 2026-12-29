@@ -29,6 +29,16 @@ evidence:
 
 ---
 
+## Local evidence
+
+Check `$SINUM_LIBRARY` or `<Everything4Math>/local-library/sinum/` first.
+Resolve symlinks on the installed plugin to find the checkout. Use
+`sinum-baseline-2024-2026/corpus/` for papers and `sinum-2024-2026-cohort/`
+for revision evidence. Read existing indexes and reports directly. For a
+subset, start with `--offline` in the relevant preparation script. Supplement
+only missing material when needed. Keep new work under the manuscript's
+`.comp-math-benchmark/` and keep library contents out of Git.
+
 ## Routing Protocol
 
 Inspect the user's request and enter at the exact stage needed (do not force

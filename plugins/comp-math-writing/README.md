@@ -16,12 +16,12 @@
 2. **定理环境不加解释性 `[...]` 副标题**：仅保留经典定理名或文献引用（如 `[Gauss--Bonnet]`、`[12, Theorem 3.1]`）。
 3. **图表标题严格控制在 1–2 行**：仅说明对象与 `(a)`–`(c)` 子图映射，参数设置与结论分析放在正文段落中。
 4. **不附加投稿系统样板章节**：不自动添加 `Data availability`、`Competing interests`、`Ethical approval`、`CRediT` 等尾部声明。
-5. **联合文献学习、定量画像与写作/绘图联动**：改稿或画图前优先通过目标期刊套件的学习 Skill（如 `sinum` / `sinum-study`）或 `math-literature-co-study` 联合 Codex 学习权威文献并输出四维定量统计与 `sinum-dossier.md` / `style-dossier.md`，再联动写作润色与绘图。
+5. **联合文献学习、定量画像与写作/绘图联动**：改稿或画图前优先通过目标期刊套件的学习 Skill（如 `sinum` / `sinum-study`）或 `math-literature-co-study` 联合 Codex 学习权威文献并输出四维定量统计与 `siap-dossier.md` / `sinum-dossier.md` / `style-dossier.md`，再联动写作润色与绘图。
 6. **基于实证的期刊套件与审稿专家评审**：投稿前调用对应期刊的套件与实证审稿 Skill（如 `sinum` 套件、`math-comp-referee`）做单/双审稿人预审，或使用 `journal-referee-distiller` 为新目标期刊提炼审稿专家/完整套件。
 
 ---
 
-### 内置 9 个 Skills（期刊套件组 + 通用底层引擎）
+### 内置 13 个 Skills（期刊套件组 + 通用底层引擎）
 
 #### 1. `sinum` 期刊套件组（SINUM 学-写-审全流程闭环）
 
@@ -32,14 +32,25 @@
 | **`sinum-write`** | **基于 Study 结果的 SINUM 写作与改稿引擎**：强制执行 **先学后写门控（Study-Before-Write Gate）**，无 `sinum-dossier.md` + `QUANT_PROFILE.md` 不泛泛动笔；动笔前构建显式 **Study-to-Write 写作契约**，将学到的定性叙事/定理编排/实验递进与定量 IQR 预算逐项绑定到各章节，并在执笔阶段前置规避 `sinum-referee` 的 7 条硬指标雷区；写完后强制重跑 `quant_profile_corpus.py` 输出写前后定量对比、LaTeX 护栏审计与 Study 溯源清单。 |
 | **`sinum-referee`** | **SINUM 审稿专家与编委**：基于 **2024–2026 年 SINUM Vol. 62–64 的 15 篇实质修订多版本论文**由 AGY + Codex 联合提炼（[sinum-evidence-2024-2026.md](./skills/sinum-referee/references/sinum-evidence-2024-2026.md)），固化 7 条 SINUM 硬指标、高频拒稿/大修雷区、5 条数值分析审稿本能与非补偿性裁决规则，支持快速单审与 **AGY + Codex 双审稿人编委裁决模式**。 |
 
-#### 2. 其他顶刊审稿专家与通用引擎
+#### 2. `siap` 期刊套件组
+
+面向 [SIAM Journal on Applied Mathematics](https://www.siam.org/publications/siam-journals/siam-journal-on-applied-mathematics/)，围绕科学问题、数学方法与模型可检验的结论组织论文。
+
+| Skill | 用途 |
+| --- | --- |
+| [`siap`](./skills/siap/SKILL.md) | 协调文献学习、写作、绘图与模拟审稿。也可单独调用各阶段。 |
+| [`siap-study`](./skills/siap-study/SKILL.md) | 本地优先筛选文献，将细分方向和手稿与[36 篇 SIAP 样本](./skills/siap-study/references/siap-quant-baseline-2024-2026.md)对照，产出 `siap-dossier.md` 和 `QUANT_PROFILE.md`。 |
+| [`siap-write`](./skills/siap-write/SKILL.md) | 依据对应方向的学习结果修改模型、分析与解释，比较改写前后的定量指标。 |
+| [`siap-referee`](./skills/siap-referee/SKILL.md) | 基于[18 组公开修订记录](./skills/siap-referee/references/siap-evidence-2024-2026.md)检查建模、证明、适用条件和证据，支持单审与双审。 |
+
+#### 3. 其他顶刊审稿专家与通用引擎
 
 | Skill | 定位与能力 |
 | :--- | :--- |
 | **`math-comp-referee`** | 基于 **2024–2026 年 AMS *Mathematics of Computation* Vol. 93–95 的 18 篇 `math.NA` 多版本论文（17 篇实质修订 + 1 篇小修对照）**由 AGY + Codex 联合提炼的 *Math. Comp.* 审稿专家（[math-comp-evidence-2024-2026.md](./skills/math-comp-referee/references/math-comp-evidence-2024-2026.md)），固化 8 条硬指标、5 条 AMS 数值分析审稿本能与单/双审稿人模式。 |
 | **`math-literature-co-study`** | 通用 **AGY + Codex 联合权威文献学习 + 定量画像底层引擎**：内置已录用期刊定向检索脚本 [prepare_corpus.py](./skills/math-literature-co-study/scripts/prepare_corpus.py)、四维定量统计引擎 [quant_profile_corpus.py](./skills/math-literature-co-study/scripts/quant_profile_corpus.py)、7 类图片/3 类表格标准体系 [figure-taxonomy.md](./skills/math-literature-co-study/references/figure-taxonomy.md) 与 [run_codex_study.py](./skills/math-literature-co-study/scripts/run_codex_study.py)。 |
-| **`math-paper-style-benchmark`** | 消费 `sinum-dossier.md` / `style-dossier.md` 及 `QUANT_PROFILE.md` 定量合理带（IQR），对标权威文献重构摘要、引言与全文叙事节奏、定理-证明衔接与实验阐述，并执行投稿前 LaTeX 自动化审计（支持嵌套花括号的长 `\caption` 检测）。 |
-| **`math-publication-figures`** | 消费 `sinum-dossier.md` / `style-dossier.md` 的图表配比预算与样张，执行绘图前视觉风格选型、1:1 期刊 `\textwidth` 原生 LaTeX/PGF 排版（[sinum-sisc-style-recipes.md](./skills/math-publication-figures/references/sinum-sisc-style-recipes.md)）与后渲染视觉检查。 |
+| **`math-paper-style-benchmark`** | 消费 `siap-dossier.md` / `sinum-dossier.md` / `style-dossier.md` 及 `QUANT_PROFILE.md` 定量合理带（IQR），对标权威文献重构摘要、引言与全文叙事节奏、定理-证明衔接与实验阐述，并执行投稿前 LaTeX 自动化审计（支持嵌套花括号的长 `\caption` 检测）。 |
+| **`math-publication-figures`** | 消费 `siap-dossier.md` / `sinum-dossier.md` / `style-dossier.md` 的图表配比预算与样张，执行绘图前视觉风格选型、1:1 期刊 `\textwidth` 原生 LaTeX/PGF 排版（[sinum-sisc-style-recipes.md](./skills/math-publication-figures/references/sinum-sisc-style-recipes.md)）与后渲染视觉检查。 |
 | **`journal-referee-distiller`** | 闭审顶刊审稿专家与全套件提炼引擎：通过 [mine_arxiv_revisions.py](./skills/journal-referee-distiller/scripts/mine_arxiv_revisions.py) 与 [run_codex_distill.py](./skills/journal-referee-distiller/scripts/run_codex_distill.py) 反推任意顶刊硬指标，可生成单个 `<journal>-referee` 或仿照 `sinum` 范式生成整套 `<journal>` / `<journal>-study` / `<journal>-referee` 套件。 |
 
 ---
@@ -55,7 +66,12 @@
 
 > 如需启用 AGY + Codex 联合学习与双审稿人模式，请确保本机已安装并登录 OpenAI Codex CLI（`codex`）以及 `python3`；如需渲染 PDF 图表页用于视觉对标，建议安装 `poppler-utils`（`pdftotext`、`pdfinfo`、`pdftoppm`）。
 
+SIAP 资料存放在仓库的 `local-library/siap/`，复制安装时将环境变量 `SIAP_LIBRARY` 设为该目录的绝对路径。学习与修订检索脚本支持 `--journal siap --offline`，不带 `--offline` 时会在本地数量不足时联网补充。
+
 ### 常用对话示例
+
+- **SIAP 论文写作与预审**
+  > “请用 `siap` 套件分析逆散射论文的观测设置、定理条件和误差图，基于同方向样本修改我的引言，再用 `siap-referee` 预审。”
 
 - **SINUM 领域权威文献定性学习 + 严格定量统计**：
   > “用 `sinum-study` 收集 SINUM 近五年关于【低正则时间分裂 / HHO / 反问题】的已录用论文，不仅学习写作和理论推导风格，还定量统计每篇的摘要字数、Introduction 字数、各章占比、每篇图数与 7 类图片占比，并与我的 `manuscript.tex` 做偏离度对比。”
@@ -80,6 +96,20 @@ comp-math-writing/
 ├── rules/
 │   └── AGENTS.md
 └── skills/
+    ├── siap/
+    │   └── SKILL.md
+    ├── siap-study/
+    │   ├── SKILL.md
+    │   └── references/
+    │       ├── siap-quant-baseline-2024-2026.md
+    │       └── siap-baseline-2024-2026.json
+    ├── siap-write/
+    │   └── SKILL.md
+    ├── siap-referee/
+    │   ├── SKILL.md
+    │   └── references/
+    │       ├── siap-evidence-2024-2026.md
+    │       └── referee-report-template.md
     ├── sinum/                             # SINUM 期刊套件总控路由
     │   └── SKILL.md
     ├── sinum-study/                       # SINUM 同领域录用文献学习 + 四维定量画像

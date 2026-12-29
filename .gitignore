@@ -6,6 +6,7 @@ __pycache__/
 venv/
 
 # Agent / benchmark scratch artifacts
+/local-library/
 .comp-math-benchmark/
 *.log
 *.meta.json

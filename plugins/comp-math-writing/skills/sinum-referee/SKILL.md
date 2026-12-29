@@ -27,6 +27,22 @@ modified theorem-like statements; +15 figures; +116 citations). For full
 paper-by-paper arXiv provenance (`[S1]`–`[S16]`), read
 [references/sinum-evidence-2024-2026.md](./references/sinum-evidence-2024-2026.md).
 
+For either review mode, check the local revision evidence first:
+
+```bash
+PLUGIN="$HOME/.gemini/config/plugins/comp-math-writing"
+LIB="${SINUM_LIBRARY:-$PLUGIN/../../local-library/sinum}"
+COHORT="$LIB/sinum-2024-2026-cohort"
+```
+
+When available, read `$COHORT/COHORT_INDEX.md` and follow `diff_file` in
+`cohort_manifest.json` to the relevant `revision_diff.md`, `v1/tex_src/`
+and `vN/tex_src/`. Reuse `codex_distill.md` for the existing synthesis.
+Keep the original S labels and distinguish the cosmetic control S13.
+For a new subset use `mine_arxiv_revisions.py --journal sinum --offline`
+with a separate working directory. When local sources are unavailable,
+use the bundled evidence and disclose the limits of any source-level checks.
+
 **SINUM Suite Integration**: This skill is the peer-review leg of the **`sinum`
 Skill Suite** (`sinum` coordinator → `sinum-study` qualitative + quantitative
 literature profiler → `sinum-write` study-grounded writer → `sinum-referee`). When a workspace already has a

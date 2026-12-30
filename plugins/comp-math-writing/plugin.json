@@ -1,10 +1,16 @@
 {
   "name": "comp-math-writing",
   "displayName": "Computational Math Writing & Figures",
-  "version": "1.6.0",
+  "version": "1.9.0",
   "repository": "https://github.com/sweettooth8/Everything4Math",
-  "description": "SIAP and SINUM manuscript workflows with local literature search, quantitative profiling, study-grounded writing, simulated peer review, Math. Comp. refereeing and publication figures.",
+  "description": "Inverse Problems (IOP), Journal of Computational Physics (JCP), Mathematics of Computation, SIAP and SINUM manuscript workflows with local literature search, quantitative profiling, study-grounded writing, publication figures and simulated peer review.",
   "suggestedPrompts": [
+    "用 inverse-problems-study 离线比较反问题论文的观测条件、稳定性估计与噪声模型。",
+    "用 inverse-problems 套件检查我的反演论文，从可辨识性、正则化、重建实验到模拟审稿。",
+    "用 jcp-study 离线查找界面捕捉论文，核对 DOI，比较质量守恒误差、网格和时间步。",
+    "用 jcp 套件检查计算物理论文的验证算例、物理量和计算成本，改稿后做模拟审稿。",
+    "用 math-comp-study 在本地查找有限元论文，对比误差范数、网格假设和收敛阶。",
+    "用 math-comp 套件检查我的论文，从定理对标、证明修改到投稿前模拟审稿。",
     "用 siap-study 从本地 SIAP 文献库筛选逆散射论文，比较观测条件、证明和重建图，并量化分析我的手稿。",
     "按 siap 套件推进我的论文，从科学问题和建模假设出发，完成文献对标、改稿和双审稿人预审。",
     "启动 sinum-study 学习 SINUM 上【你的细分领域】近年录用文献，量化统计摘要/引言/各章字数、图数与各类图片占比并对比我的手稿",

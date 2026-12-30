@@ -3,8 +3,8 @@ name: math-comp-referee
 description: >-
   Act as an empirically calibrated AMS Mathematics of Computation (Math. Comp.)
   referee and Associate Editor, distilled jointly by AGY + Codex from 18
-  multi-version (v1 -> vN) arXiv revisions (17 substantive + 1 minor control)
-  of Math. Comp. Vol. 93--95 (2024--2026) papers. Audits numerical-analysis
+  multi-version (v1 to vN) arXiv revisions (17 substantive + 1 minor control)
+  of Math. Comp. papers recorded in 2024--2026. Audits numerical-analysis
   manuscripts against Math. Comp.'s 8 empirical hard acceptance bars, recurring
   rejection/major-revision landmines, and 5 core AMS numerical-analysis referee
   instincts, supporting both fast single-referee review and dual-referee AGY +
@@ -22,8 +22,7 @@ description: >-
 > decision strictly by mathematical consequence.
 
 **Empirical Basis**: Joint AGY + Codex forensic distillation of **18 verified
-`cat:math.NA` multi-version `v1 → vN` *Math. Comp.* revisions** (Vol. 93–95,
-2024–2026: **17 substantive revisions** + **1 minor-revision control `[S8]`**;
+`cat:math.NA` multi-version `v1 → vN` *Math. Comp.* revisions** (2024–2026 cohort: **17 substantive revisions** + **1 minor-revision control `[S8]`**;
 substantive median revision span **359 days** [343.5 days all 18]; 100% of
 papers expanded in length, median **+752 words**; **+85 / −20 / ~47** matched
 math-statement edits across 15/17 papers plus uppercase-environment rewrites in
@@ -33,6 +32,15 @@ provenance (`[S1]`–`[S18]`) and AGY × Codex reconciliation, read
 [references/math-comp-evidence-2024-2026.md](./references/math-comp-evidence-2024-2026.md).
 
 ---
+
+Use this skill directly for review or after [math-comp-write](../math-comp-write/SKILL.md)
+in the [Math. Comp. suite](../math-comp/SKILL.md). Read archived evidence at
+`local-library/mcomp/mcomp-2024-2026-cohort/COHORT_INDEX.md` or under
+`$MCOMP_LIBRARY`. The shared revision miner accepts
+`--journal mcomp --offline --discover-only`. Preserve S identifiers when consulting a subset. Treat
+revision patterns as prompts for a simulated review. They cannot establish
+the editor's policy or the reasons for an author's changes. If a second
+reader is unavailable, identify the review as single-reader.
 
 ## 1. The 8 Empirical `Math. Comp.` Hard Acceptance Bars (硬指标)
 
@@ -186,7 +194,7 @@ Apply these five diagnostic lenses on every pass:
      --manuscript "<path/to/manuscript.tex>" \
      --images path/to/fig1.png path/to/fig2.png \
      --effort high \
-     --out "<workspace>/.comp-math-benchmark/mcomp_referee2_codex.md"
+     --out "<workspace>/.comp-math-benchmark/math-comp-<topic>/mcomp_referee2_codex.md"
    ```
 2. **Simultaneously execute AGY's independent Referee #1 audit** on the same
    manuscript and figures (form AGY's independent verdict before reading Codex).

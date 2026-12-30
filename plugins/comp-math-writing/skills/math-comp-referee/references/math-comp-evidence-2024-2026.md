@@ -2,17 +2,24 @@
 
 Joint AGY + Codex forensic distillation of **18 verified `cat:math.NA`
 multi-version arXiv papers published/accepted in AMS *Mathematics of
-Computation* (`Math. Comp.`), Volumes 93–95 (2024–2026)**, comprising **17
+Computation* (`Math. Comp.`), 2024–2026 cohort**, comprising **17
 substantive revisions** (stratified across 2024 [6], 2025 [5], 2026 [6]) and
 **1 minor-revision control (`S8`, 2025)**.
 
 ---
 
+The S labels retain the original acceptance, online or publication years.
+For comparison, the [36-paper study](../../math-comp-study/references/math-comp-quant-baseline-2024-2026.md)
+groups by issue year. Match the 13 overlapping versions by arXiv ID.
+For instance, S17 appears as P32 in volume 95 even though the archived
+arXiv reference says 2025. An observed revision does not identify the
+referee's request or a requirement of the journal.
+
 ## 1. Quantitative Revision Profile
 
 | Metric | 17 Substantive Papers | All 18 Analyzed Papers | Forensic Interpretation |
 | :--- | :--- | :--- | :--- |
-| Publication window | 2024: 6, 2025: 5, 2026: 6 | 2024: 6, 2025: 6, 2026: 6 | Balanced across Vol. 93–95 (`cat:math.NA`) |
+| Recorded year | 2024: 6, 2025: 5, 2026: 6 | 2024: 6, 2025: 6, 2026: 6 | Balanced by recorded year (`cat:math.NA`) |
 | Revision span (`v1 → vN`) | Median **359d**, Mean 363.7d (147–870d) | Median **343.5d**, Mean 353.8d | Includes preprint evolution outside journal review |
 | Body word change | **17/17 expanded**; Median **+752w**, Mean +1,381.0w (+23,477w) | **18/18 expanded**; Median **+718.5w** (+23,608w, +16.1%) | `[S4]` + `[S6]` drive 42.6% of total word growth |
 | Matched math-block edits | **+85 / −20 / ~47** (15/17 papers; 16/17 incl. `[S7]` uppercase env) | **+86 / −20 / ~47** | `[S4]` + `[S6]` drive 69.8% of detected additions |

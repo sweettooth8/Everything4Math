@@ -15,7 +15,7 @@ description: >-
 Before making major revisions to a manuscript or designing a new figure suite,
 combine **Antigravity (AGY)** and **Codex (`codex exec`)** to study 3--7
 authoritative papers from the target journal (e.g., *Inverse Problems*,
-*SIAP*, *SINUM*, *SISC*, *SIIMS*, *JCP*) or exact research subfield. Produce a single
+*Math. Comp.*, *SIAP*, *SINUM*, *SISC*, *SIIMS*, *JCP*) or exact research subfield. Produce a single
 persisted **Style Dossier** that both `math-paper-style-benchmark` and
 `math-publication-figures` consume.
 
@@ -26,8 +26,9 @@ complementary insights, and trade-offs.
 
 ## Stage 1: Curate & Prepare the Authoritative Corpus
 
-For SIAP or SINUM, follow `siap-study` or `sinum-study` and preview with
-`--journal siap --offline` or `--journal sinum --offline` first. The preparation script reuses matching local arXiv versions
+For Inverse Problems, JCP, Math. Comp., SIAP or SINUM, use `inverse-problems-study`, `jcp-study`, `math-comp-study`, `siap-study` or
+`sinum-study` respectively. Preview with `--offline` and the corresponding
+`--journal ip`, `--journal jcp`, `--journal mcomp`, `--journal siap` or `--journal sinum` preset first. The preparation script reuses matching local arXiv versions
 and can supplement missing papers online when `--offline` is omitted.
 
 1. Identify the target journal, subfield, and the user's manuscript path (if

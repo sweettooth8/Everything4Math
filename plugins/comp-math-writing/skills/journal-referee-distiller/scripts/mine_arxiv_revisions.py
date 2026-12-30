@@ -93,7 +93,11 @@ JOURNAL_PRESETS: dict[str, dict[str, Any]] = {
             'cat:math.NA AND co:"Inverse Problems"',
             'cat:math.AP AND co:"Inverse Problems"',
         ],
-        "match_regex": r"\bInverse\s+Problems\b",
+        "match_regex": (
+            r"(?:^|\b(?:in|by|at|to|journal)\s+)[\s\"'“]*"
+            r"Inverse\s+Probl(?:ems)?\b"
+            r"(?![\s.,:-]*(?:&|(?:and|in|Imaging|Sci|Letters|Journal)\b))"
+        ),
     },
     "mcomp": {
         "display": "Mathematics of Computation (Math. Comp.)",
@@ -103,7 +107,10 @@ JOURNAL_PRESETS: dict[str, dict[str, Any]] = {
             'cat:math.NA AND co:"Math. Comp."',
             'cat:math.NA AND co:"Mathematics of Computation"',
         ],
-        "match_regex": r"(?<!Appl\.\s)(?<!Appl\s)(?<!Applied\s)\b(?:Mathematics\s+of\s+Computation|Math\.?\s+Comp\.?(?!ut))\b",
+        "match_regex": (
+            r"(?<!Appl\.\s)(?<!Appl\s)(?<!Applied\s)\b(?:Mathematics\s+of\s+Computation|Math\.?\s+Comp)\b"
+            r"(?!\.?\s+(?:Simul\w*|Modell?ing|Sci\w*|Appl\w*)\b)"
+        ),
     },
     "nm": {
         "display": "Numerische Mathematik",
@@ -121,7 +128,10 @@ JOURNAL_PRESETS: dict[str, dict[str, Any]] = {
             'jr:"Journal of Computational Physics"',
             'cat:math.NA AND co:"Journal of Computational Physics"',
         ],
-        "match_regex": r"(?:J(?:ournal)?\.?\s+(?:of\s+)?Comput(?:ational)?\.?\s+Phys(?:ics)?\.?)",
+        "match_regex": (
+            r"\bJ(?:ournal)?\.?\s+(?:of\s+)?Comp(?:ut(?:ational)?)?\.?\s+Phys(?:ics)?\b"
+            r"(?!\.?\s*(?:[:–—-]\s*)?(?:X|Letters)\b)"
+        ),
     },
 }
 
@@ -255,6 +265,20 @@ def extract_pub_year(entry: dict[str, Any]) -> int | None:
 
 
 def is_confirmed_venue_paper(entry: dict[str, Any], match_re: re.Pattern[str]) -> bool:
+    # The title is also a common research topic. Require venue context and
+    # reject DOI conflicts, including Inverse Problems and Imaging.
+    if match_re.pattern == JOURNAL_PRESETS["ip"]["match_regex"]:
+        doi = (entry.get("doi") or "").strip().lower()
+        if doi and not re.match(r"^(?:https?://(?:dx\.)?doi\.org/)?10\.1088/(?:1361-6420|0266-5611)/", doi):
+            return False
+    # The Physics: X companion journal and Chemical Physics also occur in searches.
+    if match_re.pattern == JOURNAL_PRESETS["jcp"]["match_regex"]:
+        doi = (entry.get("doi") or "").strip().lower()
+        if doi and not re.match(
+            r"^(?:https?://(?:dx\.)?doi\.org/)?"
+            r"(?:10\.1016/(?:j\.jcp\.|0021-9991\()|10\.1006/jcph\.)", doi,
+        ):
+            return False
     jr = entry.get("journal_ref") or ""
     co = entry.get("comment") or ""
     if jr and match_re.search(jr):
@@ -470,7 +494,7 @@ def find_main_tex(tex_dir: Path) -> Path | None:
     scored: list[tuple[int, int, Path]] = []
     for tf in tex_files:
         try:
-            c = tf.read_text(encoding="utf-8", errors="replace")
+            c = strip_tex_comments(tf.read_text(encoding="utf-8", errors="replace"))
         except Exception:
             continue
         sc = 0
@@ -480,6 +504,12 @@ def find_main_tex(tex_dir: Path) -> Path | None:
             sc += 10
         if "\\section" in c:
             sc += 3
+        # A short multi-file article can be bundled with longer standalone notes.
+        if tf.stem.lower() in {"main", "paper", "manuscript"} and re.search(r"\\(?:input|include)\s*\{", c):
+            sc += 4
+        # Some JCP uploads include a standalone response with its own preamble.
+        if re.fullmatch(r"(?:response|rebuttal|reply|cover[-_ ]?letter)(?:[-_ ].*)?", tf.stem, re.I):
+            sc -= 5
         scored.append((sc, len(c), tf))
     scored.sort(key=lambda t: (t[0], t[1]), reverse=True)
     return scored[0][2] if scored else None
@@ -983,7 +1013,7 @@ def write_cohort_index(out_dir: Path, journal_label: str, year_range: str, summa
     (out_dir / "COHORT_INDEX.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-LOCAL_JOURNALS = ("sinum", "siap")
+LOCAL_JOURNALS = ("sinum", "siap", "mcomp", "jcp", "ip")
 
 
 def journal_library(journal: str) -> Path:
@@ -1010,7 +1040,7 @@ def local_revision_pairs(cohort: Path) -> dict[str, dict[str, Any]]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Mine multi-version arXiv papers from a target journal and extract semantic v1->vN diffs.")
-    ap.add_argument("--journal", default="sinum", help="Journal preset (sinum, siap, sisc, siims, ip, mcomp, nm, jcp) or custom display name")
+    ap.add_argument("--journal", default="sinum", help="Journal preset (sinum, siap, sisc, siims, ip/inverse-problems, mcomp/math-comp, nm, jcp) or custom display name")
     ap.add_argument("--journal-query", action="append", default=[], help="Custom arXiv search query (repeatable; overrides preset queries if provided)")
     ap.add_argument("--match-regex", default="", help="Custom regex to verify journal_ref/comment acceptance")
     ap.add_argument("--years", default="2024-2026", help="Publication year range YYYY-YYYY (default: 2024-2026)")
@@ -1020,14 +1050,18 @@ def main() -> int:
     ap.add_argument("--discover-only", action="store_true", help="Only list matching multi-version candidates without downloading")
     ap.add_argument("--out", help="Output cohort directory (required unless --discover-only)")
     ap.add_argument("--force", action="store_true", help="Re-download existing version sources")
-    ap.add_argument("--offline", action="store_true", help="Only use the local SIAP or SINUM revision cohort")
+    ap.add_argument("--offline", action="store_true", help="Only use the local Inverse Problems, JCP, SIAP, SINUM or Math. Comp. revision cohort")
     args = ap.parse_args()
     journal = args.journal.lower()
+    if journal == "math-comp":
+        journal = "mcomp"
+    elif journal == "inverse-problems":
+        journal = "ip"
     if args.min_span_days is None:
         args.min_span_days = 30 if journal == "siap" else 60
     use_library = journal in LOCAL_JOURNALS and not (args.force or args.journal_query or args.match_regex)
     if args.offline and not use_library:
-        ap.error("--offline requires the SIAP or SINUM preset without custom queries, regex or --force")
+        ap.error("--offline requires the Inverse Problems, JCP, SIAP, SINUM or Math. Comp. preset without custom queries, regex or --force")
     if args.max_papers < 1:
         ap.error("--max-papers must be positive")
 
@@ -1036,7 +1070,7 @@ def main() -> int:
         ap.error("--years must be formatted as YYYY-YYYY (e.g. 2024-2026)")
     year_min, year_max = int(ym.group(1)), int(ym.group(2))
 
-    preset = JOURNAL_PRESETS.get(args.journal.lower())
+    preset = JOURNAL_PRESETS.get(journal)
     if preset:
         journal_label = preset["display"]
         queries = args.journal_query or preset["queries"]
@@ -1086,7 +1120,9 @@ def main() -> int:
         print("| Latest ID | v1 Date | vN Date | Span | Year | Journal Ref / Comment | Title |")
         print("| :--- | :--- | :--- | ---: | ---: | :--- | :--- |")
         for c in candidates[:50]:
-            jinfo = (c["journal_ref"] or c["comment"]).replace("|", "/")[:48]
+            jinfo = (c["journal_ref"] or c["comment"]).replace("|", "/")
+            if not c.get("doi") or c["doi"] not in jinfo:
+                jinfo = jinfo[:48]
             print(
                 f"| `{c['latest_id']}` | {c['published']} | {c['updated']} | {c['span_days']}d | "
                 f"{c['pub_year'] or '-'} | {jinfo} | {c['title'].replace('|', '/')[:65]} |"

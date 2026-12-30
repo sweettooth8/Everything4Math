@@ -38,9 +38,14 @@ Suite** (Option A namespace group modeled on `sinum` + `sinum-study` +
 
 ## Stage 1: Mine & Diff a Verified Multi-Version Journal Cohort
 
-For the archived SIAP and SINUM 2024–2026 cohorts, use the existing `COHORT_INDEX.md`,
+For the archived Inverse Problems, JCP, Math. Comp., SIAP and SINUM 2024–2026 cohorts, use the existing `COHORT_INDEX.md`,
 `cohort_manifest.json` and revision diffs under
 `<Everything4Math>/local-library/<journal>/<journal>-2024-2026-cohort/` directly.
+Use `--journal ip` for IOP Inverse Problems. Set `IP_LIBRARY` to the archive root for a copied install. Consult `inverse-problems-referee` for the evidence.
+Use `--journal jcp` for Journal of Computational Physics. Its 18 pairs are a subset of the 36-paper study. Set `JCP_LIBRARY` for a copied install.
+Use `--journal mcomp` for Math. Comp. The 18 archived pairs retain their
+original identifiers and acceptance or publication years. Set `MCOMP_LIBRARY`
+to the archive root when using a copied install.
 Use `--journal siap` for SIAP. Its 30-day minimum includes the short S16 pair.
 For subsets, add `--offline` to the commands below first. Without that flag,
 each preset reuses stored pairs and looks up missing pairs online.

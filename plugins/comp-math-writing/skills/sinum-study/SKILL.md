@@ -3,7 +3,7 @@ name: sinum-study
 description: >-
   Learn and quantitatively profile confirmed accepted/published papers from
   SIAM Journal on Numerical Analysis (SINUM) in any user-specified subfield.
-  Combines a pre-mined 36-paper 2024--2026 SINUM Tier-1 baseline with an
+  Combines a pre-mined 72-paper 2024--2026 SINUM Tier-1 baseline with an
   on-demand Tier-2 subfield corpus (AGY + Codex qualitative study + 4-layer
   deterministic & visually verified quantitative telemetry: Abstract/Intro/
   section word budgets, theorem density, figure/subpanel counts, 7-class figure
@@ -25,7 +25,7 @@ counts, and 7-class figure-type proportions).
 
 ---
 
-## 1. Tier-1 Empirical SINUM Baseline (36 Verified Vol. 62–64 Papers, 2024–2026)
+## 1. Tier-1 Empirical SINUM Baseline (72 Verified Vol. 62–64 Papers, 2024–2026)
 
 Before running a subfield query, use these pre-mined SINUM-wide empirical
 priors (full breakdown in
@@ -33,35 +33,36 @@ priors (full breakdown in
 machine-readable JSON at
 [references/sinum-baseline-2024-2026.json](./references/sinum-baseline-2024-2026.json)):
 
-- **Macro scale**: Mean **5,979** / Median **5,771** prose words (IQR `4,943–6,735`);
-  Median **25.0 PDF pages** (IQR `23–28`); Median **6.5 top-level sections**.
-- **Abstract**: Mean **137.1** / Median **128.0 words** (IQR `89–169`, range `60–247`);
-  Median **5.5 sentences** (IQR `4.0–7.25`).
-- **Introduction**: Mean **1,160** / Median **1,144 words** (IQR `854–1,419`),
-  accounting for Median **17.5%** (Mean `20.0%`, IQR `15.3%–23.8%`) of body
-  prose and citing a Median **24 references** right in Section 1; Main Theorem
-  previewed inside Section 1 in **8.3%** of papers.
-- **Section word budget (Median share)**: Theoretical Analysis & Proofs **33.3%**
-  (IQR `23.4%–48.6%`) | Introduction **17.5%** | Numerical Experiments **16.1%**
-  (IQR `8.4%–24.9%`) | Method / Discretization **8.4%** | Preliminaries **2.4%**
-  | Conclusion **1.3%** | Appendix present in **19.4%** of papers.
-- **Mathematical rigor density**: Median **18.0** theorem-like environments
-  (`3.23` per 1k words; medians: `4` Theorems, `5` Lemmas, `4` Remarks), Median
-  **50.5** numbered equations, **Theory / Numerics word ratio** Median **1.81**
-  (Mean `3.02`, IQR `1.03–3.71`).
-- **Figures & Tables** (169 figures, 393 subpanels, 37 tables across 36 papers):
-  - **Figures / paper**: Mean **4.69** / Median **4.0** (IQR `2.0–6.25`; zero-figure
-    pure-theory papers = `5.6%`).
-  - **Subpanels / figure**: Mean **2.30** / Median **2.0** (IQR `1.27–2.86`;
-    **69.2%** of SINUM figures are multi-panel).
-  - **Tables / paper**: Mean **1.03** / Median **0.0** (IQR `0.0–1.25`); when
-    present, **67.6%** are Convergence/EOC tables and **13.5%** are
-    Performance/Cost tables.
-  - **7-Class Figure-Type Shares (SINUM-Wide Baseline)**:
-    `convergence` **62.1%** (`63.6%` subpanels) | `field_mesh` **8.9%** |
-    `time_evolution` **8.9%** (`9.9%` subpanels) | `spectral_conditioning`
-    **7.7%** | `schematic_diagram` **4.7%** | `cost_efficiency` **2.4%** |
-    `statistical_ablation` **1.8%** | `other` **3.6%**.
+This sample contains 24 papers per volume. Read `$LIB/sinum-dossier.md`
+for the old and new groups, five topic comparisons and notes on P37–P72.
+Use `$CORPUS/study-groups.json` for their distributions. All 72 PDFs are
+available locally with 70 sets of TeX sources. Compare like results before
+using these descriptive bands.
+
+| Measure | Median | IQR |
+| --- | ---: | ---: |
+| Prose words | 5,971.5 | 5,062.25–6,734.75 |
+| PDF pages | 26 | 23–28 |
+| Abstract words | 130.5 | 101.5–171.25 |
+| Introduction words | 1,103 | 828.75–1,382 |
+| Introduction share | 17.8% | 14.53–22.76% |
+| Theorem-like statements | 18 | 12–24 |
+| Theory share | 30.07% | 13.88–42.64% |
+| Numerical experiment share | 15.49% | 7.49–25.41% |
+| Figures | 4 | 2–6.25 |
+| Tables | 0 | 0–1.25 |
+
+There are 346 figures, 836 panels and 85 tables. The source unit for TeX
+is a float, which may carry multiple captions. 70 figures and 31 tables
+have visual annotations. The other classifications are heuristic.
+Convergence plots account for 52.6% of figures. Seven papers have no
+detected figures, including P59 with iteration tables.
+
+For split error budgets start with P49, Theorem 7.1 and Figures 1–3.
+For interacting mesh, noise and regularization parameters read P68,
+Theorem 4.6 and Example 5.1. Compare P64, Theorems 1–4 when an improved
+parameter dependence changes the spatial order. For a theoretical paper
+see P40 and P43 for ways to organize the key estimate and its consequences.
 
 ---
 
@@ -74,7 +75,8 @@ below resolves to `<Everything4Math>/local-library/sinum`. For a copied
 installation, set `SINUM_LIBRARY` to that directory. For journal-wide work,
 read `$CORPUS/CORPUS_INDEX.md`, `manifest.json`, `QUANT_PROFILE.md` and the
 paper files directly. Preserve the original P identifiers for visual
-annotations. When recomputing the full baseline use
+annotations. For a subset, map archive notes to working IDs by exact arXiv version.
+When recomputing the full baseline use
 `--annotations "$CORPUS/fig_annotations_visual_sample.json"` and a separate
 `--out-dir` under the working benchmark. Do not reuse P labels on a subset.
 
@@ -87,7 +89,7 @@ BENCH="<workspace>/.comp-math-benchmark/sinum-<subfield-slug>"
 
 # Preview local titles, abstracts and author matches
 python3 "$SCRIPTS/prepare_corpus.py" \
-  --offline --journal sinum --years 2022-2026 --topic "<keyword1 OR keyword2>" --max-results 12
+  --offline --journal sinum --years 2022-2026 --topic "<keyword1 OR keyword2>" --max-results 72
 
 # Build an independent working corpus from the selected local papers
 python3 "$SCRIPTS/prepare_corpus.py" \
@@ -155,14 +157,15 @@ Read `math-literature-co-study/references/figure-taxonomy.md` and
    - After Codex completes, reconcile AGY + Codex figure/table labels into
      `$BENCH/corpus/fig_annotations.json` (schema in `figure-taxonomy.md`) and
      re-run `quant_profile_corpus.py --annotations "$BENCH/corpus/fig_annotations.json"`
-     so the final figure-type and subpanel percentages are **100% visually
-     verified** with zero manual arithmetic errors.
+     and report the checked figure and table counts separately. Label the
+     remaining entries as automatic. If only one reader is available, state
+     that limitation and omit claims of independent agreement.
 
 ### Stage 4: Emit Persisted `sinum-dossier.md` & Hand Off
 Synthesize the reconciled quantitative profile (`QUANT_PROFILE.md`) and
 AGY × Codex qualitative study into **`$BENCH/sinum-dossier.md`** containing:
 1. **Verified Quantitative Budget & Figure-Type Mix** (Subfield Mean/Median/IQR,
-   Subfield vs. SINUM-Wide 36-Paper Delta, and User Manuscript Deviation Table)
+   Subfield vs. SINUM-Wide 72-Paper Delta, and User Manuscript Deviation Table)
 2. **Qualitative SINUM Craft Playbook across 5 Dimensions** (Structure &
    Narrative, Theory & Proofs, Experiment Design, Tables & Visual Figure Grammar,
    Venue Conventions & `rules/AGENTS.md` Guardrail Conflict Flags)

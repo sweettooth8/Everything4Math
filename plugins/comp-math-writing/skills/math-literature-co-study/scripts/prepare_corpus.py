@@ -87,7 +87,11 @@ JOURNAL_PRESETS: dict[str, dict[str, Any]] = {
             'cat:math.NA AND co:"Inverse Problems"',
             'cat:math.AP AND co:"Inverse Problems"',
         ],
-        "match_regex": r"\bInverse\s+Problems\b",
+        "match_regex": (
+            r"(?:^|\b(?:in|by|at|to|journal)\s+)[\s\"'“]*"
+            r"Inverse\s+Probl(?:ems)?\b"
+            r"(?![\s.,:-]*(?:&|(?:and|in|Imaging|Sci|Letters|Journal)\b))"
+        ),
     },
     "mcomp": {
         "display": "Mathematics of Computation (Math. Comp.)",
@@ -97,7 +101,10 @@ JOURNAL_PRESETS: dict[str, dict[str, Any]] = {
             'cat:math.NA AND co:"Math. Comp."',
             'cat:math.NA AND co:"Mathematics of Computation"',
         ],
-        "match_regex": r"(?<!Appl\.\s)(?<!Appl\s)(?<!Applied\s)\b(?:Mathematics\s+of\s+Computation|Math\.?\s+Comp\.?(?!ut))\b",
+        "match_regex": (
+            r"(?<!Appl\.\s)(?<!Appl\s)(?<!Applied\s)\b(?:Mathematics\s+of\s+Computation|Math\.?\s+Comp)\b"
+            r"(?!\.?\s+(?:Simul\w*|Modell?ing|Sci\w*|Appl\w*)\b)"
+        ),
     },
     "nm": {
         "display": "Numerische Mathematik",
@@ -115,7 +122,10 @@ JOURNAL_PRESETS: dict[str, dict[str, Any]] = {
             'jr:"Journal of Computational Physics"',
             'cat:math.NA AND co:"Journal of Computational Physics"',
         ],
-        "match_regex": r"(?:J(?:ournal)?\.?\s+(?:of\s+)?Comput(?:ational)?\.?\s+Phys(?:ics)?\.?)",
+        "match_regex": (
+            r"\bJ(?:ournal)?\.?\s+(?:of\s+)?Comp(?:ut(?:ational)?)?\.?\s+Phys(?:ics)?\b"
+            r"(?!\.?\s*(?:[:–—-]\s*)?(?:X|Letters)\b)"
+        ),
     },
 }
 
@@ -130,11 +140,15 @@ ACCEPT_STATUS_RE = re.compile(
 
 
 def strip_tex_comments(raw: str) -> str:
-    return re.sub(
+    clean = re.sub(
         r"(?<!\\)(?:\\\\)*%[^\n]*",
         lambda m: m.group(0)[: m.group(0).index("%")],
         raw,
     )
+    # Draft tables, proofs and even whole sections can be disabled in the source.
+    clean = re.sub(r"\\begin\{comment\}.*?\\end\{comment\}", "\n", clean, flags=re.S)
+    # Only handle simple false blocks without nested or alternative branches.
+    return re.sub(r"\\iffalse\b(?:(?!\\(?:if\w*|else|fi)\b).)*\\fi\b", "\n", clean, flags=re.S)
 
 
 def read_balanced(s: str, idx: int, open_ch: str, close_ch: str) -> tuple[str | None, int]:
@@ -257,6 +271,20 @@ def infer_pub_year(entry: dict[str, Any]) -> int | None:
 
 
 def is_confirmed_journal_paper(entry: dict[str, Any], match_re: re.Pattern[str]) -> bool:
+    # The title is also a common research topic. Require venue context and
+    # reject DOI conflicts, including Inverse Problems and Imaging.
+    if match_re.pattern == JOURNAL_PRESETS["ip"]["match_regex"]:
+        doi = (entry.get("doi") or "").strip().lower()
+        if doi and not re.match(r"^(?:https?://(?:dx\.)?doi\.org/)?10\.1088/(?:1361-6420|0266-5611)/", doi):
+            return False
+    # The Physics: X companion journal and Chemical Physics also occur in searches.
+    if match_re.pattern == JOURNAL_PRESETS["jcp"]["match_regex"]:
+        doi = (entry.get("doi") or "").strip().lower()
+        if doi and not re.match(
+            r"^(?:https?://(?:dx\.)?doi\.org/)?"
+            r"(?:10\.1016/(?:j\.jcp\.|0021-9991\()|10\.1006/jcph\.)", doi,
+        ):
+            return False
     jr = entry.get("journal_ref", "")
     co = entry.get("comment", "")
     if jr and match_re.search(jr) and not REJECT_STATUS_RE.search(jr):
@@ -266,7 +294,7 @@ def is_confirmed_journal_paper(entry: dict[str, Any], match_re: re.Pattern[str])
     return False
 
 
-LOCAL_JOURNALS = ("sinum", "siap")
+LOCAL_JOURNALS = ("sinum", "siap", "mcomp", "jcp", "ip")
 
 
 def journal_library(journal: str) -> Path:
@@ -279,16 +307,19 @@ def journal_library(journal: str) -> Path:
 
 def local_journal_papers(library: Path, journal: str) -> dict[str, tuple[dict[str, Any], Path]]:
     """Index the prepared corpus by exact arXiv version, without contacting arXiv."""
-    corpus = library / f"{journal}-baseline-2024-2026" / "corpus"
-    manifest = corpus / "manifest.json"
+    # Historical papers are indexed for reuse but profiled separately.
     papers = {}
-    if manifest.is_file():
+    for collection in (f"{journal}-baseline-2024-2026", f"{journal}-classics"):
+        corpus = library / collection / "corpus"
+        manifest = corpus / "manifest.json"
+        if not manifest.is_file():
+            continue
         for rec in json.loads(manifest.read_text(encoding="utf-8"))["papers"]:
             folder = (corpus / rec["dir"]).resolve()
             if corpus not in folder.parents or not (folder / "paper.pdf").is_file():
                 continue
             meta = dict(rec["meta"], pub_year=rec["pub_year"])
-            papers[rec["arxiv_id"]] = (meta, folder)
+            papers.setdefault(rec["arxiv_id"], (meta, folder))
     return papers
 
 
@@ -323,7 +354,8 @@ def local_journal_hits(papers, journal: str, years: str, topic: str) -> list[dic
     for meta, _ in papers.values():
         if not start <= meta["pub_year"] <= end or not is_confirmed_journal_paper(meta, venue):
             continue
-        text = " ".join([meta["title"], meta.get("summary", ""), *meta["authors"]]).casefold()
+        text = " ".join([meta["title"], meta.get("arxiv_title", ""),
+                         meta.get("summary", ""), *meta["authors"]]).casefold()
         if not terms or any(term in text for term in terms):
             hits.append(meta)
     return hits
@@ -609,7 +641,7 @@ def find_main_tex(tex_dir: Path) -> Path | None:
     scored: list[tuple[int, int, Path]] = []
     for tf in tex_files:
         try:
-            content = tf.read_text(encoding="utf-8", errors="replace")
+            content = strip_tex_comments(tf.read_text(encoding="utf-8", errors="replace"))
         except Exception:
             continue
         score = 0
@@ -619,6 +651,12 @@ def find_main_tex(tex_dir: Path) -> Path | None:
             score += 10
         if "\\begin{abstract}" in content or "\\section" in content:
             score += 3
+        # A short multi-file article can be bundled with longer standalone notes.
+        if tf.stem.lower() in {"main", "paper", "manuscript"} and re.search(r"\\(?:input|include)\s*\{", content):
+            score += 4
+        # Some JCP uploads include a standalone response with its own preamble.
+        if re.fullmatch(r"(?:response|rebuttal|reply|cover[-_ ]?letter)(?:[-_ ].*)?", tf.stem, re.I):
+            score -= 5
         scored.append((score, len(content), tf))
     scored.sort(key=lambda t: (t[0], t[1]), reverse=True)
     return scored[0][2] if scored else None
@@ -682,14 +720,19 @@ def analyze_tex(tex_dir: Path, out_md: Path) -> dict[str, Any]:
     thm_with_opt_title = 0
     thm_samples: list[str] = []
     env_pat = re.compile(r"\\begin\{(" + "|".join(thm_envs) + r")\}\s*(\[[^\]]*\])?")
-    for tm in env_pat.finditer(full_tex):
+    # Count the underlying theorem in thm-restate declarations, once per definition.
+    statement_tex = re.sub(
+        r"\\begin\{restatable\*?\}\s*(\[[^\]]*\])?\s*\{([\w*]+)\}\s*\{[^}]+\}",
+        r"\\begin{\2}\1", full_tex,
+    )
+    for tm in env_pat.finditer(statement_tex):
         kind = tm.group(1)
         opt = (tm.group(2) or "").strip()
         thm_counts[kind] += 1
         if opt:
             thm_with_opt_title += 1
         if len(thm_samples) < 25:
-            snippet = " ".join(full_tex[tm.end() : tm.end() + 180].split())
+            snippet = " ".join(statement_tex[tm.end() : tm.end() + 180].split())
             thm_samples.append(f"- `{kind}{opt}`: {snippet[:140]}...")
 
     # Captions
@@ -980,7 +1023,8 @@ def write_corpus_index(corpus_dir: Path, records: list[dict[str, Any]]) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser(description="Prepare authoritative literature corpus for AGY + Codex co-study.")
     ap.add_argument("--search", help="Search arXiv metadata only (unless --out is also provided with --download)")
-    ap.add_argument("--journal", choices=sorted(JOURNAL_PRESETS.keys()), help="Discover confirmed published/accepted papers for a journal preset")
+    ap.add_argument("--journal", type=str.lower, choices=sorted([*JOURNAL_PRESETS, "math-comp", "inverse-problems"]),
+                    help="Discover confirmed published/accepted papers for a journal preset")
     ap.add_argument("--years", default="2024-2026", help="Publication year window for --journal discovery (default: 2024-2026)")
     ap.add_argument("--topic", default="", help="Optional subfield keyword query (comma or OR separated) paired with --journal")
     ap.add_argument("--no-stratify", action="store_true", help="Disable year stratification for --journal discovery")
@@ -993,12 +1037,16 @@ def main() -> int:
     ap.add_argument("--skip-pdf", action="store_true", help="Skip PDF download for fast TeX-only macro profiling")
     ap.add_argument("--dpi", type=int, default=150, help="PNG render DPI for figure pages (default: 150)")
     ap.add_argument("--force", action="store_true", help="Re-download existing artifacts")
-    ap.add_argument("--offline", action="store_true", help="Only use local SIAP/SINUM libraries and --local inputs")
+    ap.add_argument("--offline", action="store_true", help="Only use local Inverse Problems/JCP/SIAP/SINUM/Math. Comp. libraries and --local inputs")
     ap.add_argument("--json", action="store_true", help="Print JSON output for --search / --journal discovery")
     args = ap.parse_args()
+    if args.journal == "math-comp":
+        args.journal = "mcomp"
+    elif args.journal == "inverse-problems":
+        args.journal = "ip"
 
     if args.offline and (args.force or args.search or args.journal not in (None, *LOCAL_JOURNALS)):
-        ap.error("--offline supports --journal sinum/siap, --arxiv and --local without --force")
+        ap.error("--offline supports --journal sinum/siap/mcomp/jcp/ip, --arxiv and --local without --force")
     if args.max_results < 1:
         ap.error("--max-results must be positive")
     libraries = {journal: journal_library(journal) for journal in LOCAL_JOURNALS}
@@ -1006,7 +1054,7 @@ def main() -> int:
     baseline = {}
     cached = {}
     if not args.force:
-        # Bare --arxiv requests can reuse either archive. A venue search stays isolated.
+        # Bare --arxiv requests can reuse any archive. A venue search stays isolated.
         for journal, root in libraries.items():
             if args.journal == journal or (not args.journal and requested):
                 baseline.update(local_journal_papers(root, journal))
@@ -1044,7 +1092,9 @@ def main() -> int:
         print("| :--- | ---: | :--- | :--- | :--- |")
         for h in hits:
             auth = ", ".join(h["authors"][:3]) + (" et al." if len(h["authors"]) > 3 else "")
-            ref_lbl = (h["journal_ref"] or h.get("comment") or "-")[:60].replace("|", "/")
+            ref_lbl = (h["journal_ref"] or h.get("comment") or "-").replace("|", "/")
+            if not h.get("doi") or h["doi"] not in ref_lbl:
+                ref_lbl = ref_lbl[:60]
             print(
                 f"| `{h['arxiv_id']}` | {h.get('pub_year', '-')} | {ref_lbl} | "
                 f"{h['title'].replace('|', '/')} | {auth} |"

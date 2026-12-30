@@ -12,7 +12,7 @@
 
 | 插件 | 版本 | 说明 | 文档 |
 | :--- | :---: | :--- | :--- |
-| **`comp-math-writing`** | `1.6.0` | 计算数学与应用数学论文写作、绘图和审稿插件，含 6 条全局规则和 13 个技能。**SIAP 与 SINUM** 各有独立的文献学习、写作与模拟审稿套件，分别内置 36 篇论文的统计基线。另含 Math. Comp. 审稿及通用文献分析、写作和绘图工具。 | [中文](./plugins/comp-math-writing/README.md) / [EN](./plugins/comp-math-writing/README_en.md) |
+| **`comp-math-writing`** | `1.9.0` | 计算数学与应用数学论文写作、绘图和审稿插件，含 10 条全局规则和 24 个技能。**Inverse Problems、JCP、Math. Comp.、SIAP 与 SINUM** 各有独立的文献学习、写作与模拟审稿套件，其中 SINUM 统计样本为 72 篇，其余四个期刊各 36 篇。另含通用文献分析、写作和绘图工具。 | [中文](./plugins/comp-math-writing/README.md) / [EN](./plugins/comp-math-writing/README_en.md) |
 
 ### 2. Standalone Skills（独立技能）
 
@@ -50,6 +50,43 @@ cd Everything4Math
 
 ---
 
+## Inverse Problems 本地文献库
+
+[Inverse Problems 套件](./plugins/comp-math-writing/skills/inverse-problems/SKILL.md) 面向 IOP 出版的同名期刊。可用 `inverse-problems-study` 查找权威论文，`inverse-problems-write` 对照证据改稿，`inverse-problems-referee` 做模拟审稿。例如，“用 `inverse-problems` 离线对比有限孔径散射的观测条件，检查我的稳定性估计和实验。”
+
+[选文清单](./plugins/comp-math-writing/skills/inverse-problems-study/references/inverse-problems-sources.md)包括[36 篇近期论文](./plugins/comp-math-writing/skills/inverse-problems-study/references/inverse-problems-quant-baseline-2024-2026.md)和 12 篇经典论文，经典论文中 6 篇有本地全文。[18 组修订对照](./plugins/comp-math-writing/skills/inverse-problems-referee/references/inverse-problems-evidence-2024-2026.md)均来自近期样本。软链接安装自动定位 Git 忽略的 `local-library/ip/`，复制安装可设置 `IP_LIBRARY` 指向该目录。公开仓库只提供清单、分析和汇总统计。
+
+```bash
+SKILLS=plugins/comp-math-writing/skills
+python3 "$SKILLS/math-literature-co-study/scripts/prepare_corpus.py" --journal ip --offline --topic "scattering"
+python3 "$SKILLS/math-literature-co-study/scripts/prepare_corpus.py" --journal ip --offline --years 1985-2019
+python3 "$SKILLS/journal-referee-distiller/scripts/mine_arxiv_revisions.py" --journal ip --offline --discover-only
+```
+
+## JCP 本地文献库
+
+[Journal of Computational Physics 套件](./plugins/comp-math-writing/skills/jcp/SKILL.md) 包含 `jcp-study`、`jcp-write` 和 `jcp-referee`。例如，“用 `jcp` 离线比较界面追踪论文中的质量漂移，修改我的验证算例，再做模拟审稿。”
+
+[选文依据与 DOI 清单](./plugins/comp-math-writing/skills/jcp-study/references/jcp-sources.md)分列 12 篇经典文献索引和[36 篇近期作者稿](./plugins/comp-math-writing/skills/jcp-study/references/jcp-quant-baseline-2024-2026.md)。近期样本按正式发表记录、同年被引数和方法覆盖筛选，其中 18 篇有[修订对照](./plugins/comp-math-writing/skills/jcp-referee/references/jcp-evidence-2024-2026.md)。文献仅保存在 Git 忽略的 `local-library/jcp/`，软链接安装自动定位，复制安装可设置 `JCP_LIBRARY` 指向该目录。仓库只提供参考清单、统计和分析。
+
+```bash
+SKILLS=plugins/comp-math-writing/skills
+python3 "$SKILLS/math-literature-co-study/scripts/prepare_corpus.py" --journal jcp --offline --topic "level set OR immersed boundary"
+python3 "$SKILLS/journal-referee-distiller/scripts/mine_arxiv_revisions.py" --journal jcp --offline --discover-only
+```
+
+## Math. Comp. 本地文献库
+
+[Mathematics of Computation 套件](./plugins/comp-math-writing/skills/math-comp/SKILL.md) 串联 `math-comp-study`、`math-comp-write` 和 `math-comp-referee`。例如，“用 `math-comp` 离线比较有限元论文的网格假设和误差估计，修改我的证明，再检查结论的适用范围。”
+
+[数值分析样本](./plugins/comp-math-writing/skills/math-comp-study/references/math-comp-quant-baseline-2024-2026.md)按第 93–95 卷各选 12 篇，共 36 篇。[18 组修订记录](./plugins/comp-math-writing/skills/math-comp-referee/references/math-comp-evidence-2024-2026.md)保留原有的录用或发表年份，其中 13 组与学习样本重叠。PDF、TeX 和版本文件仅保存在 Git 忽略的 `local-library/mcomp/`，索引为该目录下的 `README.md`。软链接安装自动定位，复制安装时可在仓库根目录执行 `export MCOMP_LIBRARY="$PWD/local-library/mcomp"` 后启动 Agent。
+
+```bash
+SKILLS=plugins/comp-math-writing/skills
+python3 "$SKILLS/math-literature-co-study/scripts/prepare_corpus.py" --journal mcomp --offline --topic "finite element"
+python3 "$SKILLS/journal-referee-distiller/scripts/mine_arxiv_revisions.py" --journal mcomp --offline --discover-only
+```
+
 ## SIAP 本地文献库
 
 [SIAP 套件](./plugins/comp-math-writing/skills/siap/SKILL.md) 面向 *SIAM Journal on Applied Mathematics*。可直接说“用 `siap-study` 离线对比逆散射的观测条件、稳定性与重建图”，也可用 `siap-write` 基于学习结果改稿，用 `siap-referee` 独立预审。
@@ -63,6 +100,8 @@ python3 "$SKILLS/journal-referee-distiller/scripts/mine_arxiv_revisions.py" --jo
 ```
 
 ## SINUM 本地文献库
+
+[SINUM 统计基线](./plugins/comp-math-writing/skills/sinum-study/references/sinum-quant-baseline-2024-2026.md)含 72 篇论文，2024–2026 年每年 24 篇。另有 16 组修订稿，两库去重共 73 篇。`local-library/sinum/sinum-dossier.md` 汇总五个方向的比较和新增 36 篇的研读记录。
 
 项目根目录下的 `local-library/` 已被 Git 忽略。完整文献、修订源码和原始分析记录仅保存在本机，克隆仓库不会取得这些文件。软链接安装会自动定位文献库。复制安装时，可在仓库根目录执行 `export SINUM_LIBRARY="$PWD/local-library/sinum"` 后启动 Agent。
 
@@ -111,7 +150,18 @@ Everything4Math/
 │           ├── sinum-study/
 │           ├── sinum-write/
 │           ├── sinum-referee/
-│           └── math-comp-referee/
+│           ├── math-comp/
+│           ├── math-comp-study/
+│           ├── math-comp-write/
+│           ├── math-comp-referee/
+│           ├── jcp/
+│           ├── jcp-study/
+│           ├── jcp-write/
+│           ├── jcp-referee/
+│           ├── inverse-problems/
+│           ├── inverse-problems-study/
+│           ├── inverse-problems-write/
+│           └── inverse-problems-referee/
 └── skills/
     └── nsfc-math-proposal/                # 2026 版国自然数理学部 A01 申报书写作 Skill
 ```

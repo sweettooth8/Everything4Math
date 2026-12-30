@@ -12,7 +12,7 @@ A curated collection of AI agent plugins and skills for computational and applie
 
 | Plugin | Version | Description | Docs |
 | :--- | :---: | :--- | :--- |
-| **`comp-math-writing`** | `1.6.0` | Computational and applied mathematics writing, figures and review. Six rules and 13 skills include **SIAP and SINUM** suites with separate 36-paper baselines, literature study, writing and simulated review, plus Math. Comp. refereeing and shared engines. | [中文](./plugins/comp-math-writing/README.md) / [EN](./plugins/comp-math-writing/README_en.md) |
+| **`comp-math-writing`** | `1.9.0` | Computational and applied mathematics writing, figures and review. Ten rules and 24 skills include **Inverse Problems, JCP, Math. Comp., SIAP and SINUM** suites with separate baselines (36, 36, 36, 36 and 72 papers respectively), literature study, writing and simulated review, plus shared engines. | [中文](./plugins/comp-math-writing/README.md) / [EN](./plugins/comp-math-writing/README_en.md) |
 
 ### 2. Standalone Skills
 
@@ -50,6 +50,43 @@ cd Everything4Math
 
 ---
 
+## Local Inverse Problems library
+
+The [Inverse Problems suite](./plugins/comp-math-writing/skills/inverse-problems/SKILL.md) targets the IOP journal. Use `inverse-problems-study` for evidence, `inverse-problems-write` for drafting and `inverse-problems-referee` for simulated review. Try comparing partial-aperture scattering papers and checking the observations required for stability.
+
+The [source register](./plugins/comp-math-writing/skills/inverse-problems-study/references/inverse-problems-sources.md) covers [36 recent manuscripts](./plugins/comp-math-writing/skills/inverse-problems-study/references/inverse-problems-quant-baseline-2024-2026.md) plus 12 historical references, six with local full text. The [18 revision pairs](./plugins/comp-math-writing/skills/inverse-problems-referee/references/inverse-problems-evidence-2024-2026.md) belong to the recent sample. Linked installs find the Git-ignored `local-library/ip/`. For copied installs set `IP_LIBRARY` to that directory. The public checkout includes only the register, analysis and aggregate statistics.
+
+```bash
+SKILLS=plugins/comp-math-writing/skills
+python3 "$SKILLS/math-literature-co-study/scripts/prepare_corpus.py" --journal ip --offline --topic "scattering"
+python3 "$SKILLS/math-literature-co-study/scripts/prepare_corpus.py" --journal ip --offline --years 1985-2019
+python3 "$SKILLS/journal-referee-distiller/scripts/mine_arxiv_revisions.py" --journal ip --offline --discover-only
+```
+
+## Local JCP library
+
+The [Journal of Computational Physics suite](./plugins/comp-math-writing/skills/jcp/SKILL.md) connects `jcp-study`, `jcp-write` and `jcp-referee`. Ask it to compare interface mass drift, revise the numerical tests and run a simulated review.
+
+The [source register](./plugins/comp-math-writing/skills/jcp-study/references/jcp-sources.md) separates 12 historical DOI references from [36 recent author manuscripts](./plugins/comp-math-writing/skills/jcp-study/references/jcp-quant-baseline-2024-2026.md) selected by publication record, within-year citations and method coverage. [18 revision pairs](./plugins/comp-math-writing/skills/jcp-referee/references/jcp-evidence-2024-2026.md) come from the same 36 papers. Linked installs read the Git-ignored `local-library/jcp/`. For copied installs set `JCP_LIBRARY` to that directory. The checkout includes only the register, analysis and aggregate data.
+
+```bash
+SKILLS=plugins/comp-math-writing/skills
+python3 "$SKILLS/math-literature-co-study/scripts/prepare_corpus.py" --journal jcp --offline --topic "level set OR immersed boundary"
+python3 "$SKILLS/journal-referee-distiller/scripts/mine_arxiv_revisions.py" --journal jcp --offline --discover-only
+```
+
+## Local Math. Comp. library
+
+The [Mathematics of Computation suite](./plugins/comp-math-writing/skills/math-comp/SKILL.md) connects `math-comp-study`, `math-comp-write` and `math-comp-referee`. For example, ask it to compare finite element error estimates under different mesh assumptions, revise a proof and check its scope.
+
+The [numerical analysis baseline](./plugins/comp-math-writing/skills/math-comp-study/references/math-comp-quant-baseline-2024-2026.md) covers 36 papers from volumes 93–95. The [18 revision pairs](./plugins/comp-math-writing/skills/math-comp-referee/references/math-comp-evidence-2024-2026.md) use their original dates. Thirteen papers overlap. PDFs, source files and revision archives stay under the Git-ignored `local-library/mcomp/`. Start at its `README.md`. Linked installs resolve this directory automatically. For a copied plugin, run `export MCOMP_LIBRARY="$PWD/local-library/mcomp"` from the checkout before starting the agent.
+
+```bash
+SKILLS=plugins/comp-math-writing/skills
+python3 "$SKILLS/math-literature-co-study/scripts/prepare_corpus.py" --journal mcomp --offline --topic "finite element"
+python3 "$SKILLS/journal-referee-distiller/scripts/mine_arxiv_revisions.py" --journal mcomp --offline --discover-only
+```
+
 ## Local SIAP library
 
 The [SIAP suite](./plugins/comp-math-writing/skills/siap/SKILL.md) covers *SIAM Journal on Applied Mathematics*. Use `siap-study` to compare observation regimes and evidence, `siap-write` to revise a draft and `siap-referee` for a simulated review.
@@ -63,6 +100,8 @@ python3 "$SKILLS/journal-referee-distiller/scripts/mine_arxiv_revisions.py" --jo
 ```
 
 ## Local SINUM library
+
+The [SINUM baseline](./plugins/comp-math-writing/skills/sinum-study/references/sinum-quant-baseline-2024-2026.md) includes 72 papers, 24 per year from 2024 to 2026. The local archive also contains 16 revision pairs, covering 73 distinct articles across both collections. Read `local-library/sinum/sinum-dossier.md` for notes on the 36 additions and five topic comparisons.
 
 Git ignores `local-library/`. Cloning the project does not fetch the papers.
 Linked installs resolve the checkout automatically. For copied installs,
@@ -113,7 +152,18 @@ Everything4Math/
 │           ├── sinum-study/
 │           ├── sinum-write/
 │           ├── sinum-referee/
-│           └── math-comp-referee/
+│           ├── math-comp/
+│           ├── math-comp-study/
+│           ├── math-comp-write/
+│           ├── math-comp-referee/
+│           ├── jcp/
+│           ├── jcp-study/
+│           ├── jcp-write/
+│           ├── jcp-referee/
+│           ├── inverse-problems/
+│           ├── inverse-problems-study/
+│           ├── inverse-problems-write/
+│           └── inverse-problems-referee/
 └── skills/
     └── nsfc-math-proposal/                # 2026 NSFC A01 math grant proposal skill
 ```

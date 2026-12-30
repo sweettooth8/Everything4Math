@@ -35,6 +35,54 @@ def invoke(module, *args):
     return stdout.getvalue()
 
 
+class StatementTest(unittest.TestCase):
+    def test_disabled_draft_content_is_excluded(self):
+        profile = script("math-literature-co-study", "quant_profile_corpus")
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp)
+            (src / "main.tex").write_text(r"""
+                \documentclass{article}
+                \begin{document}
+                \section{Introduction}With 5\% error.
+                % \begin{comment}
+                \begin{table}\caption{Published results}\end{table}
+                \begin{comment}
+                \begin{table}\caption{Obsolete results}\end{table}
+                \end{comment}
+                \iffalse \begin{figure}\caption{Draft}\end{figure} \fi
+                \end{document}
+            """)
+            digest = study.analyze_tex(src, src / "excerpt.md")
+            metrics, _, tables = profile.profile_tex_paper("P1", "Sample", 2026, "SINUM", src)
+            for result in (digest, metrics):
+                self.assertEqual(result["table_count"], 1)
+                self.assertEqual(result["figure_count"], 0)
+            self.assertEqual(tables[0]["caption"], "Published results")
+
+    def test_restatable_theorems_counted_once_in_digest_and_profile(self):
+        profile = script("math-literature-co-study", "quant_profile_corpus")
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp)
+            (src / "main.tex").write_text(r"""
+                \documentclass{article}
+                \begin{document}
+                \section{Introduction}
+                \begin{restatable}[Stability]{theorem}{stable}A bound.\end{restatable}
+                \section{Analysis}
+                \begin{restatable*}{proposition}{estimate}A step.\end{restatable*}
+                \stable* \estimate*
+                \end{document}
+            """)
+            digest = study.analyze_tex(src, src / "excerpt.md")
+            metrics, _, _ = profile.profile_tex_paper("P1", "Sample", 2024, "SINUM", src)
+            for result in (digest, metrics):
+                self.assertEqual(result["theorem_total"], 2)
+                self.assertEqual(result["theorem_counts"]["theorem"], 1)
+                self.assertEqual(result["theorem_counts"]["proposition"], 1)
+                self.assertEqual(result["theorem_opt_titles"], 1)
+            self.assertTrue(metrics["main_theorem_in_intro"])
+
+
 class LibraryTest(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()

@@ -1,0 +1,552 @@
+{
+  "schema_version": 1,
+  "journal": "Inverse Problems (IOP)",
+  "years": "2024-2026",
+  "volumes": "40-42",
+  "stratification": {
+    "2026": 12,
+    "2025": 12,
+    "2024": 12
+  },
+  "annotations_applied": 28,
+  "aggregate": {
+    "paper_count": 36,
+    "tex_count": 35,
+    "pdf_only_count": 1,
+    "total_figures": 263,
+    "total_subpanels": 785,
+    "total_tables": 58,
+    "rates": {
+      "tex_source_pct": 97.2,
+      "pure_theory_pct": 5.6,
+      "zero_figure_pct": 8.3,
+      "has_appendix_pct": 50.0,
+      "main_theorem_in_intro_pct": 16.7,
+      "multi_panel_figure_pct": 56.7,
+      "visually_verified_figure_pct": 8.7
+    },
+    "distributions": {
+      "pages": {
+        "n": 36,
+        "mean": 31.06,
+        "median": 29.5,
+        "std": 11.09,
+        "p25": 24.75,
+        "p75": 35.0,
+        "min": 14.0,
+        "max": 72.0
+      },
+      "total_body_words": {
+        "n": 36,
+        "mean": 7228.94,
+        "median": 6570.0,
+        "std": 3139.63,
+        "p25": 5291.0,
+        "p75": 8851.0,
+        "min": 2691.0,
+        "max": 18807.0
+      },
+      "abstract_words": {
+        "n": 36,
+        "mean": 158.64,
+        "median": 162.5,
+        "std": 50.98,
+        "p25": 110.75,
+        "p75": 195.0,
+        "min": 73.0,
+        "max": 283.0
+      },
+      "abstract_sentences": {
+        "n": 36,
+        "mean": 7.03,
+        "median": 7.0,
+        "std": 2.08,
+        "p25": 5.75,
+        "p75": 8.25,
+        "min": 3.0,
+        "max": 12.0
+      },
+      "intro_words": {
+        "n": 34,
+        "mean": 1340.12,
+        "median": 1251.0,
+        "std": 604.53,
+        "p25": 953.5,
+        "p75": 1721.75,
+        "min": 398.0,
+        "max": 3217.0
+      },
+      "intro_share_pct": {
+        "n": 34,
+        "mean": 20.68,
+        "median": 17.95,
+        "std": 9.58,
+        "p25": 14.22,
+        "p75": 25.59,
+        "min": 7.42,
+        "max": 53.46
+      },
+      "intro_citations": {
+        "n": 34,
+        "mean": 28.21,
+        "median": 25.0,
+        "std": 12.07,
+        "p25": 19.0,
+        "p75": 33.5,
+        "min": 14.0,
+        "max": 62.0
+      },
+      "top_sections": {
+        "n": 36,
+        "mean": 7.22,
+        "median": 7.0,
+        "std": 1.49,
+        "p25": 6.0,
+        "p75": 8.0,
+        "min": 4.0,
+        "max": 11.0
+      },
+      "theorem_total": {
+        "n": 36,
+        "mean": 16.94,
+        "median": 15.5,
+        "std": 10.8,
+        "p25": 7.75,
+        "p75": 24.0,
+        "min": 0.0,
+        "max": 39.0
+      },
+      "theorem_per_1k_words": {
+        "n": 36,
+        "mean": 2.5,
+        "median": 2.71,
+        "std": 1.42,
+        "p25": 1.31,
+        "p75": 3.44,
+        "min": 0.0,
+        "max": 6.34
+      },
+      "numbered_equations": {
+        "n": 35,
+        "mean": 46.94,
+        "median": 40.0,
+        "std": 28.72,
+        "p25": 26.0,
+        "p75": 68.0,
+        "min": 4.0,
+        "max": 106.0
+      },
+      "total_citations": {
+        "n": 36,
+        "mean": 52.42,
+        "median": 41.0,
+        "std": 45.45,
+        "p25": 32.0,
+        "p75": 53.25,
+        "min": 19.0,
+        "max": 292.0
+      },
+      "theory_to_numerics_ratio": {
+        "n": 27,
+        "mean": 1.08,
+        "median": 0.75,
+        "std": 1.01,
+        "p25": 0.1,
+        "p75": 1.69,
+        "min": 0.0,
+        "max": 3.14
+      },
+      "figure_count": {
+        "n": 36,
+        "mean": 7.31,
+        "median": 7.0,
+        "std": 4.77,
+        "p25": 3.0,
+        "p75": 11.25,
+        "min": 0.0,
+        "max": 18.0
+      },
+      "figure_count_nonzero": {
+        "n": 33,
+        "mean": 7.97,
+        "median": 8.0,
+        "std": 4.41,
+        "p25": 5.0,
+        "p75": 12.0,
+        "min": 1.0,
+        "max": 18.0
+      },
+      "avg_subpanels_per_figure": {
+        "n": 33,
+        "mean": 2.85,
+        "median": 2.36,
+        "std": 1.77,
+        "p25": 1.78,
+        "p75": 3.58,
+        "min": 1.0,
+        "max": 7.21
+      },
+      "table_count": {
+        "n": 36,
+        "mean": 1.61,
+        "median": 0.5,
+        "std": 2.38,
+        "p25": 0.0,
+        "p75": 3.0,
+        "min": 0.0,
+        "max": 11.0
+      },
+      "caption_mean_words": {
+        "n": 33,
+        "mean": 28.54,
+        "median": 26.6,
+        "std": 13.71,
+        "p25": 20.0,
+        "p75": 37.2,
+        "min": 5.7,
+        "max": 57.1
+      },
+      "caption_mean_lines": {
+        "n": 33,
+        "mean": 3.03,
+        "median": 2.64,
+        "std": 1.33,
+        "p25": 2.14,
+        "p75": 3.88,
+        "min": 1.0,
+        "max": 5.92
+      }
+    },
+    "section_word_distributions": {
+      "introduction": {
+        "n": 36,
+        "mean": 1265.67,
+        "median": 1210.0,
+        "std": 664.45,
+        "p25": 869.0,
+        "p75": 1667.25,
+        "min": 0.0,
+        "max": 3217.0
+      },
+      "preliminaries_model": {
+        "n": 36,
+        "mean": 433.08,
+        "median": 46.5,
+        "std": 554.55,
+        "p25": 0.0,
+        "p75": 805.75,
+        "min": 0.0,
+        "max": 1821.0
+      },
+      "method_algorithm": {
+        "n": 36,
+        "mean": 733.83,
+        "median": 0.0,
+        "std": 1832.37,
+        "p25": 0.0,
+        "p75": 738.0,
+        "min": 0.0,
+        "max": 10356.0
+      },
+      "theory_analysis": {
+        "n": 36,
+        "mean": 1970.58,
+        "median": 1507.5,
+        "std": 1853.78,
+        "p25": 819.75,
+        "p75": 2807.5,
+        "min": 0.0,
+        "max": 6557.0
+      },
+      "numerical_experiments": {
+        "n": 36,
+        "mean": 1368.22,
+        "median": 1144.0,
+        "std": 1216.86,
+        "p25": 327.0,
+        "p75": 2277.0,
+        "min": 0.0,
+        "max": 4479.0
+      },
+      "conclusion": {
+        "n": 36,
+        "mean": 410.69,
+        "median": 254.0,
+        "std": 476.03,
+        "p25": 169.5,
+        "p75": 467.5,
+        "min": 0.0,
+        "max": 2456.0
+      },
+      "appendix": {
+        "n": 36,
+        "mean": 324.78,
+        "median": 17.5,
+        "std": 476.27,
+        "p25": 0.0,
+        "p75": 457.0,
+        "min": 0.0,
+        "max": 1652.0
+      },
+      "other_body": {
+        "n": 36,
+        "mean": 722.08,
+        "median": 49.0,
+        "std": 1346.09,
+        "p25": 0.0,
+        "p75": 1136.25,
+        "min": 0.0,
+        "max": 6024.0
+      }
+    },
+    "section_share_distributions": {
+      "introduction": {
+        "n": 36,
+        "mean": 19.53,
+        "median": 17.75,
+        "std": 10.47,
+        "p25": 13.55,
+        "p75": 25.38,
+        "min": 0.0,
+        "max": 53.46
+      },
+      "preliminaries_model": {
+        "n": 36,
+        "mean": 6.36,
+        "median": 0.51,
+        "std": 7.92,
+        "p25": 0.0,
+        "p75": 12.08,
+        "min": 0.0,
+        "max": 29.61
+      },
+      "method_algorithm": {
+        "n": 36,
+        "mean": 8.22,
+        "median": 0.0,
+        "std": 14.07,
+        "p25": 0.0,
+        "p75": 15.69,
+        "min": 0.0,
+        "max": 55.06
+      },
+      "theory_analysis": {
+        "n": 36,
+        "mean": 28.18,
+        "median": 29.39,
+        "std": 20.53,
+        "p25": 12.51,
+        "p75": 43.12,
+        "min": 0.0,
+        "max": 75.05
+      },
+      "numerical_experiments": {
+        "n": 36,
+        "mean": 19.74,
+        "median": 18.64,
+        "std": 15.21,
+        "p25": 5.64,
+        "p75": 29.02,
+        "min": 0.0,
+        "max": 50.65
+      },
+      "conclusion": {
+        "n": 36,
+        "mean": 5.73,
+        "median": 4.19,
+        "std": 5.19,
+        "p25": 2.27,
+        "p75": 7.71,
+        "min": 0.0,
+        "max": 24.07
+      },
+      "appendix": {
+        "n": 36,
+        "mean": 4.28,
+        "median": 0.41,
+        "std": 6.39,
+        "p25": 0.0,
+        "p75": 7.57,
+        "min": 0.0,
+        "max": 25.29
+      },
+      "other_body": {
+        "n": 36,
+        "mean": 7.96,
+        "median": 0.76,
+        "std": 12.98,
+        "p25": 0.0,
+        "p75": 14.66,
+        "min": 0.0,
+        "max": 59.05
+      }
+    },
+    "theorem_kind_distributions": {
+      "theorem": {
+        "n": 36,
+        "mean": 3.03,
+        "median": 3.0,
+        "std": 2.55,
+        "p25": 1.0,
+        "p75": 4.0,
+        "min": 0.0,
+        "max": 11.0
+      },
+      "lemma": {
+        "n": 36,
+        "mean": 3.17,
+        "median": 2.0,
+        "std": 4.1,
+        "p25": 0.0,
+        "p75": 4.25,
+        "min": 0.0,
+        "max": 17.0
+      },
+      "proposition": {
+        "n": 36,
+        "mean": 2.89,
+        "median": 1.0,
+        "std": 4.13,
+        "p25": 0.0,
+        "p75": 4.0,
+        "min": 0.0,
+        "max": 20.0
+      },
+      "corollary": {
+        "n": 36,
+        "mean": 0.64,
+        "median": 0.0,
+        "std": 0.93,
+        "p25": 0.0,
+        "p75": 1.0,
+        "min": 0.0,
+        "max": 4.0
+      },
+      "assumption": {
+        "n": 36,
+        "mean": 1.22,
+        "median": 0.0,
+        "std": 2.58,
+        "p25": 0.0,
+        "p75": 2.0,
+        "min": 0.0,
+        "max": 14.0
+      },
+      "definition": {
+        "n": 36,
+        "mean": 1.17,
+        "median": 0.0,
+        "std": 1.93,
+        "p25": 0.0,
+        "p75": 2.0,
+        "min": 0.0,
+        "max": 7.0
+      },
+      "remark": {
+        "n": 36,
+        "mean": 3.75,
+        "median": 3.0,
+        "std": 3.52,
+        "p25": 1.0,
+        "p75": 5.0,
+        "min": 0.0,
+        "max": 14.0
+      },
+      "algorithm": {
+        "n": 36,
+        "mean": 1.08,
+        "median": 0.0,
+        "std": 2.3,
+        "p25": 0.0,
+        "p75": 1.25,
+        "min": 0.0,
+        "max": 12.0
+      }
+    },
+    "figure_type_breakdown": {
+      "convergence": {
+        "label": "Convergence / Error-Decay Curves",
+        "figure_count": 68,
+        "figure_share_pct": 25.86,
+        "subpanel_count": 188,
+        "subpanel_share_pct": 23.95
+      },
+      "field_mesh": {
+        "label": "2D/3D Field, Solution & Mesh Plots",
+        "figure_count": 64,
+        "figure_share_pct": 24.33,
+        "subpanel_count": 303,
+        "subpanel_share_pct": 38.6
+      },
+      "time_evolution": {
+        "label": "Time-Evolution & Structure/Invariant Traces",
+        "figure_count": 11,
+        "figure_share_pct": 4.18,
+        "subpanel_count": 27,
+        "subpanel_share_pct": 3.44
+      },
+      "spectral_conditioning": {
+        "label": "Spectral, Conditioning & Linear-Algebra Diagnostics",
+        "figure_count": 13,
+        "figure_share_pct": 4.94,
+        "subpanel_count": 44,
+        "subpanel_share_pct": 5.61
+      },
+      "cost_efficiency": {
+        "label": "Cost, Efficiency & Scalability Plots",
+        "figure_count": 6,
+        "figure_share_pct": 2.28,
+        "subpanel_count": 16,
+        "subpanel_share_pct": 2.04
+      },
+      "statistical_ablation": {
+        "label": "Statistical, Parametric & Ablation Plots",
+        "figure_count": 25,
+        "figure_share_pct": 9.51,
+        "subpanel_count": 65,
+        "subpanel_share_pct": 8.28
+      },
+      "schematic_diagram": {
+        "label": "Schematic, Geometry & Algebraic Diagrams",
+        "figure_count": 28,
+        "figure_share_pct": 10.65,
+        "subpanel_count": 43,
+        "subpanel_share_pct": 5.48
+      },
+      "other": {
+        "label": "Other / Unclassified",
+        "figure_count": 48,
+        "figure_share_pct": 18.25,
+        "subpanel_count": 99,
+        "subpanel_share_pct": 12.61
+      }
+    },
+    "table_type_breakdown": {
+      "convergence_eoc": {
+        "label": "Convergence / EOC Rate Tables",
+        "table_count": 18,
+        "table_share_pct": 31.03
+      },
+      "performance_cost": {
+        "label": "Solver Performance / Iteration / Runtime Tables",
+        "table_count": 12,
+        "table_share_pct": 20.69
+      },
+      "comparison_summary": {
+        "label": "Problem / Method / Literature Comparison Tables",
+        "table_count": 13,
+        "table_share_pct": 22.41
+      },
+      "other": {
+        "label": "Other / Unclassified",
+        "table_count": 15,
+        "table_share_pct": 25.86
+      }
+    },
+    "figure_markup_totals": {
+      "pgfplots": 6,
+      "tikz": 18,
+      "includegraphics": 213
+    }
+  }
+}

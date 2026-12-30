@@ -40,13 +40,16 @@ Before drafting or editing a single line of `.tex`:
 3. **If the matching subfield study is incomplete**:
    - Reuse any matching working corpus. If papers are needed, follow
      `sinum-study` Stage 1 to search the local SINUM library offline first.
-     The full 36-paper baseline alone does not satisfy the subfield gate.
+     Use `$SINUM_LIBRARY/sinum-dossier.md` or the linked archive's
+     `sinum-dossier.md` to identify matching cases. Verify the exact
+     versions in the working manifest. The full 72-paper sample alone
+     cannot establish a subfield norm.
    - **STOP and activate `sinum-study` first** to build the verified subfield
      corpus (5–15 accepted SINUM papers), compute `QUANT_PROFILE.md`, and
      synthesize `sinum-dossier.md`.
    - *Narrow exception*: Only if the user explicitly declines a subfield study
      (e.g., urgent polish of a single section), disclose upfront that subfield
-     calibration was skipped and load the pre-mined 36-paper Tier-1 SINUM
+     calibration was skipped and load the pre-mined 72-paper Tier-1 SINUM
      baseline (`sinum-study/references/sinum-quant-baseline-2024-2026.md` +
      `sinum-baseline-2024-2026.json`) alongside `sinum-referee`'s 7 hard bars
      as the minimum empirical anchor.
@@ -62,15 +65,15 @@ with the user:
 
 1. **Quantitative Budget Targets (from `QUANT_PROFILE.md`, subject to Anti-Dogmatism)**:
    - **Abstract**: Target the subfield's IQR word/sentence band (Tier-1 SINUM
-     fallback: median `128` words, IQR `89–169`, `4–7` sentences) and symbol/
+     fallback: median `130.5` words, IQR `101.5–171.25`, `4–7` sentences) and symbol/
      number restraint observed in `sinum-dossier.md §2.1`.
    - **Introduction**: Target the subfield's IQR word count & % share (Tier-1
-     fallback: median `1,144` words / `17.5%`, IQR `15.3%–23.8%`, median `24`
+     fallback: median `1,103` words / `17.8%`, share IQR `14.53%–22.76%`, median `24`
      Intro citations). Follow the subfield's learned choice on whether the Main
      Theorem is previewed in §1 (`main_theorem_in_intro_pct`).
    - **Section Allocation & Theory/Numerics Balance**: Match the learned section
-     sequence and relative depth (Tier-1 SINUM medians: Theory `33.3%`,
-     Numerics `16.1%`, Theory/Numerics ratio `1.81`, Appendix rate `19.4%`).
+     sequence and relative depth (Tier-1 SINUM medians: Theory `30.07%`,
+     Numerics `15.49%`, Theory/Numerics ratio `1.46` where defined, Appendix rate `18.1%`).
    - **Figure & Table Plan (Handoff to `math-publication-figures`)**: Align
      figure count, multi-panel grouping (`subpanels/figure`), and the 7-class
      figure-type mix (`convergence`, `field_mesh`, `time_evolution`,

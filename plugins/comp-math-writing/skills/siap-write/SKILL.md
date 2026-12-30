@@ -53,11 +53,11 @@ to a scientific assumption. Flag missing derivations or measurements.
 | Passage | Writing decision | Check |
 | --- | --- | --- |
 | Title and abstract | State the phenomenon, the mathematical result, the regime and its consequence. | Can the reader tell which assertion was proved and which was observed? |
-| Introduction | Explain the measurable or theoretical question, then distinguish prior results by assumptions or data. | Name the closest comparable result and the precise change in scope. |
-| Model | Define variables, units, scales, geometry, forcing, initial and boundary data at first use. Motivate each closure. | Recover dimensional meaning and test a limiting case or conservation law. |
-| Analysis | Link assumptions to the proof steps that use them. State the topology, uniformity, parameter dependence and quantifier order. | Check compatibility conditions, degeneracies and noncommuting limits. |
+| Introduction | Explain the measurable or theoretical question, then distinguish prior results by assumptions or data; keep prose substantial and objective (zero `?` or subjective wording). | Name the closest comparable result and the precise change in scope. |
+| Model | Define variables, units, scales, geometry, forcing, initial and boundary data at first use. Motivate each closure. For inverse problems, close the model with one 15--22 word single-clause sentence naming the inverse problem. | Recover dimensional meaning and test a limiting case or conservation law. |
+| Analysis | Link assumptions to proof steps and state topology, uniformity, parameter dependence and quantifier order. Prefer `Theorem`/`Lemma`/`Corollary` (avoid `Proposition` spam and late isolated `Assumption` boxes), prove multi-part claims item by item, keep notation economical and collision-free, avoid `\asymp`/`\lesssim`/`\gtrsim` (use strict `\sim` for $X/Y\to1$ or explicit constant bounds), and never use italic paragraph pseudo-headings. | Check compatibility conditions, degeneracies and noncommuting limits. |
 | Interpretation | Translate a bound or threshold back to the original quantity. | State what the result leaves undecided. |
-| Evidence | Isolate the claim tested by each computation or observation. | Distinguish solver error, model discrepancy, noise and sampling error. |
+| Evidence | Isolate the claim tested by each computation. Organize tests as upright bold `Example 1.`--`Example N.` environments (no per-example subsections), keep tables compact (typically $\le 3$), place complete reproducible setups inside `\begin{example}`, and keep post-example commentary brief and factual. | Distinguish solver error, model discrepancy, noise and sampling error. |
 | Discussion | Explain which regimes or observations could change the conclusion. | Keep extrapolations and conjectures identifiable. |
 
 For inverse problems, specify the map, observations and prior information.
@@ -72,9 +72,12 @@ checks relevant to the manuscript.
 
 Hand [math-publication-figures](../math-publication-figures/SKILL.md) the
 matching dossier, rendered examples, target class width and a statement
-of what each panel tests. Use shared scales for direct comparisons, mark
-units and uncertainty, and keep methods and interpretation in the text.
-Do not add a simulation solely to match the cohort.
+of what each panel tests. Minimize line plots in favor of 2D/3D spatial,
+heatmap, or schematic panels (retaining line curves only where irreplaceable),
+enforce uniform centered `\textbf{(a)} Short title` subpanel headers across
+all figures, preserve `siamart`'s native italic caption style, use shared scales
+for direct comparisons, mark units and uncertainty, and keep methods and
+interpretation in the text. Do not add a simulation solely to match the cohort.
 
 Run `audit_siap_draft after` with the same corpus and annotation file.
 Compare `before/quant_metrics.json` and `after/quant_metrics.json`, including

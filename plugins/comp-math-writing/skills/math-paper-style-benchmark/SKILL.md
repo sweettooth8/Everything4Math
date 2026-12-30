@@ -2,7 +2,7 @@
 name: math-paper-style-benchmark
 description: >-
   Benchmark and polish computational and applied mathematics manuscripts against
-  authoritative top-journal literature (Inverse Problems, SIAP, SINUM, SISC, SIIMS).
+  authoritative top-journal literature (Inverse Problems, JCP, Math. Comp., SIAP, SINUM, SISC, SIIMS).
   Use when drafting, structuring, revising, or auditing an academic or
   computational-math paper's abstract, narrative arc, theorem-proof cadence,
   numerical experiment prose, captions, tables, or journal conventions
@@ -21,13 +21,13 @@ Before drafting major sections or doing a holistic revision pass:
 
 1. Check if the workspace already contains a persisted Style Dossier at
    `<workspace>/.comp-math-benchmark/<venue-slug>/style-dossier.md` (or a
-   journal-specific suite dossier such as `siap-dossier.md` or `sinum-dossier.md` and
-   `QUANT_PROFILE.md` produced by `siap-study` / `sinum-study` / `math-literature-co-study`).
+   journal-specific suite dossier such as `inverse-problems-dossier.md`, `jcp-dossier.md`, `math-comp-dossier.md`, `siap-dossier.md` or `sinum-dossier.md` and
+   `QUANT_PROFILE.md` produced by `inverse-problems-study` / `jcp-study` / `math-comp-study` / `siap-study` / `sinum-study` / `math-literature-co-study`).
    If so, load both its qualitative consensus rules AND its quantitative target
    bands (IQR P25–P75 for Abstract words, Introduction word/share budget,
    section proportions, and caption length), treating IQR bands as diagnostic
    targets rather than rigid quotas.
-2. Otherwise, activate the target journal's study skill (e.g., **`siap-study`** for *SIAP* or **`sinum-study`**
+2. Otherwise, activate the target journal's study skill (e.g., **`math-comp-study`** for *Math. Comp.*, **`siap-study`** for *SIAP* or **`sinum-study`**
    for *SINUM*) or **`math-literature-co-study`** to curate authoritative
    reference papers, compute quantitative telemetry via `quant_profile_corpus.py`,
    run **AGY + Codex** independently (`run_codex_study.py --mode study`), and
@@ -77,6 +77,23 @@ Align the draft across all sections rather than patching isolated sentences:
 - **Back matter hygiene**: Remove unrequested `Data availability statement`,
   `Competing interests`, or similar submission-portal sections from the `.tex`
   source.
+- **Introduction & model framing**: Ensure substantial motivation and literature
+  context with zero rhetorical `?` or subjective prose; in inverse-problems
+  manuscripts, close each forward/observation model with one crisp 15--22 word
+  single-clause sentence explicitly stating the inverse problem.
+- **Theory, proofs, notation, and italic hygiene**: Prefer `Theorem`/`Lemma`/
+  `Corollary` (avoid overusing `Proposition`), place standing assumptions upfront
+  or fold local conditions into theorem statements (never insert isolated
+  late-section `Assumption` boxes), prove multi-part claims item by item, strip
+  italic paragraph pseudo-headings in body text (while keeping native journal
+  caption fonts untouched), prune one-off or colliding intermediate symbols, and
+  prefer strict `\sim` ($X/Y\to1$) or explicit constant bounds over
+  `\asymp`/`\lesssim`/`\gtrsim` in *SIAP*-like venues.
+- **Numerical experiments & tables**: Present test cases as upright bold
+  `Example 1.`--`Example N.` environments (no per-example `\subsection` headings
+  or `E1`--`EN` tags), keep tables compact (typically at most 3 tables), put
+  complete reproducible setups inside `\begin{example}...\end{example}`, and
+  keep post-example results commentary brief and strictly descriptive.
 
 ## Step 3: Run Pre-Submission LaTeX Style Audit
 
@@ -139,6 +156,24 @@ for m in re.finditer(r"(?<!\\)(?:\\\\)*\\caption\*?(?=\s*[\[\{])", text):
 
 # 4. Check for submission-portal boilerplate sections
 grep -niE 'data availability|competing interests|conflict of interest|ethical approval|credit authorship' "$TEX"
+
+# 5. Check for Proposition overuse, late Assumption boxes, italic paragraph pseudo-headings, and \asymp/\lesssim/\gtrsim
+grep -nE '\\begin\{(proposition|assumption)\}|^\\(?:emph|textit)\{|\\(asymp|lesssim|gtrsim)\b' "$TEX"
+
+# 6. Check for question marks in Introduction, per-example subsections, and total table count
+python3 -c '
+import re, sys
+s = open(sys.argv[1], encoding="utf-8").read()
+m = re.search(r"\\section\{Introduction\}(.*?)\\section\{", s, re.S)
+if m and "?" in m.group(1):
+    print("WARN: question mark in Introduction")
+m_num = re.search(r"\\section\{Numerical.*?(?=\\section\{|\\begin\{thebibliography\})", s, re.S)
+if m_num:
+    subs = re.findall(r"\\subsection\*?\{[^}]+\}", m_num.group(0))
+    if subs:
+        print("WARN: subsections inside Numerical section:", subs)
+print("Table count:", len(re.findall(r"\\begin\{table", s)))
+' "$TEX"
 ```
 
 Verify that every remaining match is explicitly justified (e.g., a classical

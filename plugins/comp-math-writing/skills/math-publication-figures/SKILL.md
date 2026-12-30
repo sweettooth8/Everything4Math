@@ -2,7 +2,7 @@
 name: math-publication-figures
 description: >-
   Design and generate publication-grade vector figures for computational
-  mathematics papers (SIAP, SINUM, SISC, Inverse Problems). Enforces a mandatory
+  mathematics papers (JCP, Math. Comp., SIAP, SINUM, SISC, Inverse Problems). Enforces a mandatory
   top-journal visual style curation step before plotting, native LaTeX/PGF
   typography at 1:1 print width, and automated post-render inspection. Use when
   creating, redesigning, or upgrading paper plots, convergence curves, bar
@@ -22,14 +22,25 @@ explicitly asked to reuse a known recipe):
 1. For SIAP, identify the observable and the claim tested by each panel.
    Consider geometry and measurement schematics, parameter or stability
    diagrams, time traces and matched model/data comparisons.
+   For Inverse Problems, align truth and reconstructions on the same scale. Give signed error maps a separate centered scale. Distinguish parameter error from data residual.
+   For JCP, match field ranges, units and time slices. Show balance defects, convergence or cost at a common tolerance when those quantities support the claim.
+   For Math. Comp., identify the norm, refinement variable and fixed
+   parameters behind each rate. Measure the actual class's \linewidth.
    Categorize every figure needed by type:
    - **Line / convergence / spectrum plots** (log-log slopes, error vs. budget,
      singular value decay)
    - **Bar / discrete comparison plots** (ranks, subspace dimensions, ablations)
    - **2D/3D field, PDE, or manifold/surface plots** (curvature, error maps,
      deformed meshes, sensor layouts)
+   - **Line-plot and bar-chart restraint (especially *SIAP* / PDE / geometric
+     inverse problems)**: Do not default to line plots or bar charts when
+     spatial or parametric structure can be shown directly. Prioritize 2D/3D
+     spatial fields, error maps, contour/heatmaps, and geometric schematics;
+     retain line curves only where genuinely irreplaceable (e.g.,
+     singularity/pole profiles, spectral decay, or pure convergence-rate
+     studies required by the subfield dossier).
 2. Check whether a joint AGY + Codex dossier (`style-dossier.md` or
-   `siap-dossier.md` or `sinum-dossier.md` + `QUANT_PROFILE.md` from `siap-study` / `sinum-study` /
+   `inverse-problems-dossier.md`, `jcp-dossier.md`, `math-comp-dossier.md`, `siap-dossier.md` or `sinum-dossier.md` + `QUANT_PROFILE.md` from `inverse-problems-study` / `jcp-study` / `math-comp-study` / `siap-study` / `sinum-study` /
    `math-literature-co-study`) and its rendered authoritative paper figure PNGs
    (`corpus/papers/*/figures/page_*.png`) exist for this project; if so,
    calibrate figure count, multi-panel grouping (`subpanels/figure`), and the
@@ -65,7 +76,11 @@ width** (no `\scalebox` or shrinking in TeX that distorts font sizes):
 - Apply clean academic framing: `0.75 pt` black spines on all four sides, inward
   major/minor ticks on top/bottom/left/right, ultra-subtle dotted major grid
   only where helpful, sharp unrounded legend frames (`fancybox: False`), and
-  bold LaTeX subpanel tags `\textbf{(a)}` without redundant panel titles.
+  **uniform centered subpanel headers** across every multi-panel figure in the
+  manuscript (centered above or below each panel as
+  `\textbf{(a)} Short descriptive title`). Never leave bare, untitled
+  `(a)`/`(b)` tags orphaned in top-left corners or mix corner tags with
+  centered panel titles within the same paper.
 - Centralize all style tokens, palettes, and helper primitives in a shared
   module (e.g., `scripts/plot_style.py`).
 
@@ -95,7 +110,8 @@ PDF so TeX typography and clipping are audited on the actual final artifact:
    `>= 8 px` inside all four edges (catches clipped axis labels, superscripts,
    and legend boxes).
 2. **Mandatory visual inspection**: Open the rendered PNG with `read_file` and
-   check typography alignment, legend overlap, colorbar legibility, contour
+   check typography alignment, consistent centered subpanel titles across all
+   figures, legend overlap, colorbar legibility, contour
    clarity, and visual balance before presenting to the user. When a project
    `style-dossier.md` exists, you may also pass the rendered PNGs to Codex
    (`run_codex_study.py --mode review --images ...`) for an independent visual

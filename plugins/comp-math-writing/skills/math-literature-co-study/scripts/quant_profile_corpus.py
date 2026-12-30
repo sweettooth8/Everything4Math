@@ -86,11 +86,15 @@ SECTION_LABELS = {
 # ---------------------------------------------------------------------------
 
 def strip_tex_comments(raw: str) -> str:
-    return re.sub(
+    clean = re.sub(
         r"(?<!\\)(?:\\\\)*%[^\n]*",
         lambda m: m.group(0)[: m.group(0).index("%")],
         raw,
     )
+    # Draft tables, proofs and even whole sections can be disabled in the source.
+    clean = re.sub(r"\\begin\{comment\}.*?\\end\{comment\}", "\n", clean, flags=re.S)
+    # Only handle simple false blocks without nested or alternative branches.
+    return re.sub(r"\\iffalse\b(?:(?!\\(?:if\w*|else|fi)\b).)*\\fi\b", "\n", clean, flags=re.S)
 
 
 def read_balanced(s: str, idx: int, open_ch: str, close_ch: str) -> tuple[str | None, int]:
@@ -125,7 +129,7 @@ def find_main_tex(tex_dir: Path) -> Path | None:
     scored: list[tuple[int, int, Path]] = []
     for tf in tex_files:
         try:
-            content = tf.read_text(encoding="utf-8", errors="replace")
+            content = strip_tex_comments(tf.read_text(encoding="utf-8", errors="replace"))
         except Exception:
             continue
         score = 0
@@ -135,6 +139,12 @@ def find_main_tex(tex_dir: Path) -> Path | None:
             score += 10
         if "\\begin{abstract}" in content or "\\section" in content:
             score += 3
+        # A short multi-file article can be bundled with longer standalone notes.
+        if tf.stem.lower() in {"main", "paper", "manuscript"} and re.search(r"\\(?:input|include)\s*\{", content):
+            score += 4
+        # Some JCP uploads include a standalone response with its own preamble.
+        if re.fullmatch(r"(?:response|rebuttal|reply|cover[-_ ]?letter)(?:[-_ ].*)?", tf.stem, re.I):
+            score -= 5
         scored.append((score, len(content), tf))
     scored.sort(key=lambda t: (t[0], t[1]), reverse=True)
     return scored[0][2] if scored else None
@@ -472,14 +482,18 @@ def profile_tex_paper(
     full_tex = expand_tex_inputs(main_tex, base_dir, set())
 
     doc_start = full_tex.find("\\begin{document}")
-    doc_end = full_tex.find("\\end{document}")
+    # A preamble macro may contain the closing token as replacement text.
+    doc_end = full_tex.find("\\end{document}", max(doc_start, 0))
     preamble = full_tex[:doc_start] if doc_start != -1 else ""
     body = full_tex[doc_start + len("\\begin{document}") : doc_end if doc_end != -1 else len(full_tex)] if doc_start != -1 else full_tex
 
-    # Strip trailing bibliography from body
-    bib_m = re.search(r"\\begin\{thebibliography\}|\\bibliography\{|\\printbibliography", body)
-    bib_text = body[bib_m.start() :] if bib_m else ""
-    body_nobib = body[: bib_m.start()] if bib_m else body
+    # Some authors place the appendix and its figures after the references.
+    bibliography = re.compile(
+        r"\\begin\{thebibliography\}.*?\\end\{thebibliography\}"
+        r"|\\bibliography\s*\{[^}]*\}|\\printbibliography\b(?:\[[^\]]*\])?", re.S
+    )
+    bib_text = "\n".join(bibliography.findall(body))
+    body_nobib = bibliography.sub("\n", body)
 
     # Abstract (check body, preamble, \abstract{}, \section*{Abstract}, then arXiv metadata fallback)
     abstract = ""
@@ -500,6 +514,11 @@ def profile_tex_paper(
 
     # Remove abstract from body_for_sections to avoid double-counting
     body_main = re.sub(r"\\begin\{abstract\}.*?\\end\{abstract\}", " ", body_nobib, flags=re.S)
+    # thm-restate declares the statement once. Later \name* calls just repeat it.
+    body_main = re.sub(
+        r"\\begin\{restatable\*?\}\s*(\[[^\]]*\])?\s*\{([\w*]+)\}\s*\{[^}]+\}",
+        r"\\begin{\2}\1", body_main,
+    )
 
     # Locate \appendix marker
     app_m = re.search(r"\\appendix\b", body_main)
@@ -734,6 +753,8 @@ def profile_pdf_text_paper(
 ) -> tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, Any]]]:
     """Fallback quantitative profiler for PDF-only papers via pdftotext output."""
     raw = text_path.read_text(encoding="utf-8", errors="replace")
+    # Preserve headings at page boundaries but drop isolated page footers.
+    raw = re.sub(r"(?m)^\d+[ \t]*\n+(?=\f)", "", raw).replace("\f", "\n")
     # Drop References section at end
     ref_m = re.search(r"(?m)^\s*(?:\d+\.?\s+)?(?:REFERENCES|References)\s*$", raw)
     body = raw[: ref_m.start()] if ref_m else raw
@@ -748,7 +769,16 @@ def profile_pdf_text_paper(
     sec_pat = re.compile(
         r"(?m)^(\d+)\.\s+([A-Z][A-Za-z0-9 ,\-–:/()]{2,65})\.(?=\s|$)|^(\d+)\.?\s+([A-Z][A-Za-z0-9 ,\-–:/()]{2,70})$"
     )
+    # Some PDFs place the section number (and even the first subsection
+    # number) on separate lines. Prefer these headings over algorithm steps.
+    split_headings = list(re.finditer(
+        r"(?m)^(\d+)\n(?:\1\.1\n)?\n([A-Z][A-Za-z0-9 ,\-–:/()]{2,70})$", body
+    ))
+    start = next((i for i, m in enumerate(split_headings)
+                  if m.group(1) == "1" and m.group(2).strip().lower() == "introduction"), None)
     raw_secs = list(sec_pat.finditer(body))
+    if start is not None and any(m.group(1) == "2" for m in split_headings[start + 1:]):
+        raw_secs = split_headings[start:]
     # Keep strictly increasing section numbers 1, 2, 3... to avoid matching equations or page numbers
     secs: list[tuple[int, str, int, int]] = []
     expected = 1
